@@ -8,8 +8,10 @@ type PinyinProps = {
   className?: string;
 };
 
+const NO_READINGS: Record<number, string> = {};
+
 /** Chinese text with its pinyin above. */
-export function Pinyin({ text, readings = {}, className }: PinyinProps) {
+export function Pinyin({ text, readings = NO_READINGS, className }: PinyinProps) {
   return (
     <p lang="zh" className={cn("text-2xl leading-[2.4]", className)}>
       {pinyin(text, { type: "all" }).map(({ origin, pinyin: reading, isZh }, place) =>

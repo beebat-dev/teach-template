@@ -11,11 +11,11 @@ function textOf(value: unknown) {
   try {
     return JSON.stringify(value);
   } catch {
-    return String(value);
+    return Object.prototype.toString.call(value);
   }
 }
 
-serve(async () => {
+serve(() => {
   // Each run is a function of its own, so the setup goes in front of the code that follows it.
   let before = "";
   return async (code) => {

@@ -174,10 +174,10 @@ test("drags a point with a finger and leaves the page where it is", async ({ ope
   const finger = await page.context().newCDPSession(page);
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
-  const touch = (type: "touchStart" | "touchMove" | "touchEnd", up = 0) =>
+  const touch = (kind: "touchStart" | "touchMove" | "touchEnd", up = 0) =>
     finger.send("Input.dispatchTouchEvent", {
-      type,
-      touchPoints: type === "touchEnd" ? [] : [{ x, y: y - up }],
+      type: kind,
+      touchPoints: kind === "touchEnd" ? [] : [{ x, y: y - up }],
     });
   await touch("touchStart");
   for (let up = 15; up <= 90; up += 15) await touch("touchMove", up);

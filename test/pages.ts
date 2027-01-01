@@ -30,7 +30,7 @@ export async function workshop() {
     const started = async () => {
       const file = join(out, `${name}.html`);
       const options = ["--lesson", folder, "--client", "test/client.ts", "--out", file];
-      await run(process.execPath, ["build.mjs", ...options], { cwd: root });
+      await run(process.execPath, ["build.ts", ...options], { cwd: root });
       return file;
     };
     const lane = built.size % 4;

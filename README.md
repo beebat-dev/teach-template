@@ -4,7 +4,7 @@ Builds an interactive lesson into one HTML file that works offline. You write wh
 
 ## Build the example
 
-Needs Node 26 and pnpm. The template uses React and Vite, oxfmt to format, oxlint to lint and tsgo to check types.
+Needs Node 26 and pnpm. The template uses React and Vite, oxfmt to format, oxlint with tsgolint to lint, and tsgo to check types. Lessons are written in TypeScript.
 
 ```
 pnpm install --frozen-lockfile --ignore-scripts
@@ -21,7 +21,7 @@ A lesson is a folder inside this repository with two files:
 - `lesson.json` holds the subject, the map of its lessons, the language and the labels of the page. `LessonFile` in `src/lesson/data.ts` describes it.
 
 ```
-node build.mjs --lesson <folder> --client <file> --out <file>
+node build.ts --lesson <folder> --client <file> --out <file>
 ```
 
 `--client` is the module that submits and copies the result. `src/env.d.ts` describes it, and `test/client.ts` is enough to try a lesson. The build checks the types first and names what does not fit.

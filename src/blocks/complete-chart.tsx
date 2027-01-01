@@ -39,7 +39,7 @@ export function CompleteChart({ label, known, real, x, y, revealed, onDone }: Co
   const text = useLabel();
   const [drawn, setDrawn] = useKept<(number | null)[]>(
     `drawn ${label}`,
-    Array(real.length).fill(null),
+    Array.from(real, () => null),
   );
   const [done, setDone] = useKept(`done ${label}`, false);
   const last = useRef<{ index: number; y: number }>(undefined);

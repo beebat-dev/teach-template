@@ -12,9 +12,10 @@ type SceneProps = {
 };
 
 const TURN = Math.PI / 24;
+const FROM_ABOVE: NonNullable<SceneProps["camera"]> = [4, 3, 5];
 
 /** Something in three dimensions that the person turns, by dragging or with the arrow keys. */
-export function Scene({ label, camera = [4, 3, 5], children }: SceneProps) {
+export function Scene({ label, camera = FROM_ABOVE, children }: SceneProps) {
   const text = useLabel();
   const orbit = useRef<ComponentRef<typeof OrbitControls>>(null);
   const onKeyDown = (event: KeyboardEvent) => {

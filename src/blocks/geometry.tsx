@@ -55,9 +55,9 @@ export function Geometry({ label, box, draw, onMove, axis = false }: GeometryPro
     };
     const board = JXG.JSXGraph.initBoard(element, attributes);
     begin(board, color);
-    for (const element of board.objectsList) {
-      if (!JXG.isPoint(element)) continue;
-      const point = element as unknown as Movable;
+    for (const object of board.objectsList) {
+      if (!JXG.isPoint(object)) continue;
+      const point = object as unknown as Movable;
       if (!point.name || !point.isDraggable) continue;
       point.setAttribute({ tabindex: 0 });
       point.rendNode.setAttribute("data-point", point.name);

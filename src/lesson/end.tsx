@@ -111,7 +111,7 @@ function Rating() {
         <RadioGroup
           aria-labelledby={starsId}
           value={rating.stars ?? 0}
-          onValueChange={(stars) => rate({ stars: stars as number })}
+          onValueChange={(stars) => rate({ stars })}
           className="flex"
         >
           {[1, 2, 3, 4, 5].map((stars) => (

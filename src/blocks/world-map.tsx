@@ -19,12 +19,14 @@ type WorldMapProps = {
   onPick?: (name: string) => void;
 };
 
+const NO_ROUTES: NonNullable<WorldMapProps["routes"]> = [];
+
 /** A map of the land with places on it. It draws no borders, which differ from source to source. */
 export function WorldMap({
   label,
   land,
   places,
-  routes = [],
+  routes = NO_ROUTES,
   part,
   picked,
   onPick,

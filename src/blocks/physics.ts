@@ -5,6 +5,7 @@ import { RATE } from "./player.tsx";
 const STEPS = 4;
 
 /** Lets a Planck world run and keeps what `read` takes from it, one frame after the other. */
+// oxlint-disable-next-line typescript/no-deprecated -- Only World without `new` is deprecated.
 export function record<Frame>(world: World, seconds: number, read: () => Frame): Frame[] {
   const frames = [read()];
   for (let frame = 1; frame <= seconds * RATE; frame++) {

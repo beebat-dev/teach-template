@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
-import { build } from "esbuild";
+import { build, type Plugin as EsbuildPlugin } from "esbuild";
 import subsetFont from "subset-font";
+import type { Plugin } from "vite";
 
 const root = join(import.meta.dirname, "..");
 const WORKER = "worker-source:";
@@ -11,7 +12,7 @@ const KAI_FONT = "LESSONKAIFONT";
 /** MicroPython imports these two for Node, and a worker in a lesson cannot load them. */
 const MICROPYTHON_NODE = 'const path=await(import("path")),url=await(import("url")),';
 
-const micropython = {
+const micropython: EsbuildPlugin = {
   name: "micropython",
   setup(bundle) {
     bundle.onLoad({ filter: /micropython\.mjs$/ }, async ({ path }) => {
@@ -25,7 +26,7 @@ const micropython = {
 };
 
 /** A page on disk cannot load a worker from a file, so each worker becomes one plain script in it. */
-const workers = {
+const workers: Plugin = {
   name: "lesson-workers",
   resolveId: (id) => (id.startsWith(WORKER) ? `\0${id}` : null),
   async load(id) {
@@ -46,7 +47,7 @@ const workers = {
       plugins: [micropython],
       logLevel: "error",
     });
-    return `export default ${JSON.stringify(`${outputFiles[0].text}\n//# sourceURL=${name}`)}`;
+    return `export default ${JSON.stringify(`${outputFiles[0]?.text}\n//# sourceURL=${name}`)}`;
   },
 };
 
@@ -54,16 +55,18 @@ const KAI = "kai-font.css";
 const KAI_FILES = join(root, "node_modules/@fontsource/lxgw-wenkai");
 
 /** Fails for a character that the font has no picture of. */
-async function kaiFont(used) {
+async function kaiFont(used: Map<string, string>) {
   const characters = [...used.keys()];
   const css = await readFile(join(KAI_FILES, "extra-400.css"), "utf8");
-  const ranges = [...css.matchAll(/U\+([0-9a-f]+)(?:-([0-9a-f]+))?/gi)].map(([, from, to]) => [
-    Number.parseInt(from, 16),
-    Number.parseInt(to ?? from, 16),
-  ]);
+  const ranges = [...css.matchAll(/U\+([0-9a-f]+)(?:-([0-9a-f]+))?/gi)].map(
+    ([, from = "", to = from]) => ({
+      from: Number.parseInt(from, 16),
+      to: Number.parseInt(to, 16),
+    }),
+  );
   const missing = characters.filter((character) => {
-    const code = character.codePointAt(0);
-    return !ranges.some(([from, to]) => code >= from && code <= to);
+    const code = character.codePointAt(0) ?? 0;
+    return !ranges.some(({ from, to }) => code >= from && code <= to);
   });
   if (missing.length) {
     const files = [...new Set(missing.map((character) => used.get(character)))];
@@ -79,8 +82,8 @@ async function kaiFont(used) {
 /** Collects the characters of every kai`...` in the page and embeds the font with only these. */
 function kai() {
   /** Each character with the file that uses it. */
-  const characters = new Map();
-  const collect = {
+  const characters = new Map<string, string>();
+  const collect: Plugin = {
     name: "lesson-kai-characters",
     enforce: "pre",
     resolveId: (id) => (id === KAI ? `\0${KAI}` : null),
@@ -91,30 +94,31 @@ function kai() {
         : null,
     transform(code, id) {
       if (!/\.tsx?$/.test(id)) return;
-      for (const [, text] of code.matchAll(/(?<![\w-])kai`([^`]*)`/g)) {
+      for (const [, text = ""] of code.matchAll(/(?<![\w-])kai`([^`]*)`/g)) {
         if (text.includes("${")) throw new Error(`Write the whole text into kai\`\`: ${text}`);
         for (const character of text.replaceAll(/\s/g, "")) characters.set(character, basename(id));
       }
     },
   };
   // Runs after Vite wrote the style sheet and before it goes into the page.
-  const embed = {
+  const embed: Plugin = {
     name: "lesson-kai-font",
     enforce: "post",
     async generateBundle(_, files) {
-      const styles = Object.values(files).filter(
-        ({ source }) => typeof source === "string" && source.includes(KAI_FONT),
-      );
-      if (!styles.length) return;
-      const font = await kaiFont(characters);
-      for (const file of styles) file.source = file.source.replace(KAI_FONT, font);
+      let font: string | undefined;
+      for (const file of Object.values(files)) {
+        if (file.type !== "asset" || typeof file.source !== "string") continue;
+        if (!file.source.includes(KAI_FONT)) continue;
+        font ??= await kaiFont(characters);
+        file.source = file.source.replace(KAI_FONT, font);
+      }
     },
   };
   return [collect, embed];
 }
 
 /** KaTeX names each font in three formats, and every browser of today reads the first. */
-const katexFonts = {
+const katexFonts: Plugin = {
   name: "lesson-katex-fonts",
   enforce: "pre",
   transform: (code, id) =>

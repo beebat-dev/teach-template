@@ -1,9 +1,67 @@
 {
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
   "ignorePatterns": ["dist/**", ".build/**"],
-  "plugins": ["typescript", "react", "unicorn", "oxc"],
-  "options": { "denyWarnings": true },
+  "plugins": ["typescript", "react", "unicorn", "oxc", "import", "promise", "jsx-a11y"],
+  "categories": { "correctness": "error", "suspicious": "error", "perf": "error" },
+  // typeAware runs the rules of tsgolint, which know the type of each value.
+  "options": {
+    "denyWarnings": true,
+    "typeAware": true,
+    "reportUnusedDisableDirectives": "error"
+  },
   "rules": {
     "react/rules-of-hooks": "error",
-    "react/exhaustive-deps": "error"
-  }
+    "react/exhaustive-deps": "error",
+    "typescript/no-deprecated": "error",
+    "typescript/no-explicit-any": "error",
+    // An event handler of React can be async.
+    "typescript/no-misused-promises": ["error", { "checksVoidReturn": { "attributes": false } }],
+    "typescript/no-unnecessary-condition": "error",
+    "typescript/no-unsafe-argument": "error",
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/no-unsafe-return": "error",
+    "typescript/only-throw-error": "error",
+    "typescript/prefer-nullish-coalescing": "error",
+    "typescript/prefer-optional-chain": "error",
+    "typescript/prefer-promise-reject-errors": "error",
+    "typescript/require-await": "error",
+    "typescript/restrict-plus-operands": "error",
+    "typescript/return-await": "error",
+    "typescript/switch-exhaustiveness-check": "error",
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css", "*.css", "**/*.ts"] }],
+
+    // The compiler adds the import of React.
+    "react/react-in-jsx-scope": "off",
+    // The lists of a lesson never change their order.
+    "react/no-array-index-key": "off",
+    // An effect can start again for a value that it does not read, such as dark mode.
+    "react/exhaustive-effect-dependencies": "off",
+    // Most effects have nothing to clean up in one of their branches.
+    "typescript/consistent-return": "off",
+    // Object.keys, JSON.parse and libraries without exact types need a cast.
+    "typescript/no-unsafe-type-assertion": "off",
+    // Taking a text apart by character is what the page wants, also for Chinese.
+    "typescript/no-misused-spread": "off",
+    // The steps of a test, and of a person in it, follow each other.
+    "eslint/no-await-in-loop": "off",
+    "import/no-named-as-default-member": "off",
+    "unicorn/consistent-function-scoping": "off",
+    // A worker has one listener at a time and no origin.
+    "unicorn/prefer-add-event-listener": "off",
+    "unicorn/require-post-message-target-origin": "off",
+    // Pictures and groups need the role, and Base UI gives its buttons their label.
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "jsx-a11y/control-has-associated-label": "off",
+    "jsx-a11y/no-noninteractive-element-interactions": "off",
+    "jsx-a11y/no-noninteractive-tabindex": "off"
+  },
+  "overrides": [
+    {
+      // A shared setup that failed leaves its variable empty. Each test here gets `expect` of its own.
+      "files": ["test/**"],
+      "rules": { "typescript/no-unnecessary-condition": "off", "eslint/no-shadow": "off" }
+    }
+  ]
 }

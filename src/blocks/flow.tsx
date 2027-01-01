@@ -1,6 +1,6 @@
 import "@xyflow/react/dist/base.css";
 import { useMemo } from "react";
-import dagre from "@dagrejs/dagre";
+import dagre, { type EdgeLabel, type GraphLabel, type NodeLabel } from "@dagrejs/dagre";
 import {
   BaseEdge,
   type Edge,
@@ -102,7 +102,7 @@ export function Flow({ label, boxes, arrows, picked, onPick }: FlowProps) {
   const { box, width } = useWidth();
   const down = width < NARROW;
   const { nodes, edges, size } = useMemo(() => {
-    const graph = new dagre.graphlib.Graph()
+    const graph = new dagre.graphlib.Graph<GraphLabel, NodeLabel, EdgeLabel>()
       .setGraph({ rankdir: down ? "TB" : "LR", ranksep: down ? 44 : 64, nodesep: 24 })
       .setDefaultEdgeLabel(() => ({}));
     for (const [id, text] of Object.entries(boxes)) {
@@ -115,13 +115,13 @@ export function Flow({ label, boxes, arrows, picked, onPick }: FlowProps) {
     return {
       size: graph.graph(),
       nodes: Object.keys(boxes).map((id): Box => {
-        const { x, y, width: wide, height } = graph.node(id);
+        const { x = 0, y = 0, width: wide, height } = graph.node(id);
         const position = { x: x - wide / 2, y: y - height / 2 };
         const data = { text: boxes[id]!, picked: picked === id, down, onPick };
         return { id, type: "box", position, width: wide, height, data };
       }),
       edges: arrows.map(([source, target, word]): Arrow => {
-        const { points, x, y } = graph.edge(source, target);
+        const { points = [], x = 0, y = 0 } = graph.edge(source, target);
         return {
           id: `${source} ${target}`,
           type: "arrow",

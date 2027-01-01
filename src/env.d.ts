@@ -8,7 +8,7 @@ declare module "lesson-data" {
   export default data;
 }
 
-/** `--client` of build.mjs names the module behind this interface. */
+/** `--client` of build.ts names the module behind this interface. */
 declare module "page-feedback" {
   export type FeedbackState = {
     /** With `gone` a page shows no Submit. With `busy` and `done` nobody can choose it. */
@@ -27,7 +27,7 @@ declare module "sql.js/dist/sql-wasm-inline.js" {
   export { default } from "sql.js";
 }
 
-/** The plain script of a worker in src/run/, bundled by build.mjs. */
+/** The plain script of a worker in src/run/, bundled by build.ts. */
 declare module "worker-source:*" {
   const source: string;
   export default source;

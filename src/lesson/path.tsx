@@ -133,7 +133,7 @@ function useEntries(next: NextQuestion[]) {
 
 function Stages({ parts }: { parts: { stage?: Stage; entries: Entry[] }[] }) {
   return parts
-    .filter(({ stage, entries }) => stage || entries.length)
+    .filter(({ stage, entries }) => stage ?? entries.length)
     .map(({ stage, entries }) => (
       <div key={stage?.id ?? ""} className="grid gap-3">
         {stage && (
@@ -165,7 +165,7 @@ export function Path({ next, labelledBy }: { next: NextQuestion[]; labelledBy: s
     <RadioGroup
       aria-labelledby={labelledBy}
       value={state.next ?? ""}
-      onValueChange={(value) => progress.update({ next: value as string })}
+      onValueChange={(value) => progress.update({ next: value })}
       className="grid gap-6"
     >
       <Stages parts={useEntries(next)} />

@@ -35,6 +35,8 @@ export type ProgressState = {
 /** The seconds that the person spent in a segment, in its deeper step or at the end. */
 type Spent = { segments: Record<string, number>; deeper: Record<string, number>; end: number };
 
+type Saved = { state: ProgressState; spent: Spent; inDeeper: boolean };
+
 const START: ProgressState = { at: 0, segments: {}, rating: {}, kept: {} };
 const AGAIN = "#again";
 
@@ -111,7 +113,7 @@ export class Progress {
 
   #load() {
     try {
-      const saved = JSON.parse(localStorage.getItem(this.#key) ?? "{}");
+      const saved = JSON.parse(localStorage.getItem(this.#key) ?? "{}") as Partial<Saved>;
       if (!saved.state || !saved.spent) return;
       this.#state = { ...START, ...saved.state };
       this.#spent = saved.spent;
@@ -120,7 +122,11 @@ export class Progress {
   }
 
   #save() {
-    const saved = { state: this.#state, spent: this.#spent, inDeeper: this.#inDeeper };
+    const saved: Saved = {
+      state: this.#state,
+      spent: this.#spent,
+      inDeeper: this.#inDeeper,
+    };
     try {
       localStorage.setItem(this.#key, JSON.stringify(saved));
     } catch {}

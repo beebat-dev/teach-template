@@ -18,7 +18,7 @@ export function Options({ labelledBy, options, value, onPick, right, disabled }:
     <RadioGroup
       aria-labelledby={labelledBy}
       value={value}
-      onValueChange={(picked) => onPick(picked as string)}
+      onValueChange={onPick}
       disabled={disabled}
       className="grid gap-3"
     >
