@@ -170,3 +170,7 @@ pnpm test
 ```
 
 The tests need Chromium: `pnpm exec playwright install --only-shell chromium`.
+
+## License
+
+[MIT](LICENSE). The controls in `src/ui/` started as components of [shadcn/ui](https://ui.shadcn.com), whose license is in [LICENSE-shadcn](LICENSE-shadcn).

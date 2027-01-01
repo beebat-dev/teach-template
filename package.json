@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Builds an interactive lesson into one HTML file that works offline",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "build:example": "node build.mjs --lesson examples/database-index --client test/client.ts --out dist/database-index.html",
