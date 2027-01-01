@@ -93,6 +93,15 @@ async function main(values) {
                 .replace("%TITLE%", () => escape(lesson.question)),
           },
         },
+        {
+          // Tailwind passes over folders that git ignores, and a lesson can be in one.
+          name: "lesson-styles",
+          enforce: "pre",
+          transform: (code, id) =>
+            id === join(root, "src/theme.css")
+              ? `${code}\n@source ${JSON.stringify(folder)};`
+              : undefined,
+        },
         ...pagePlugins(),
         react(),
         tailwindcss(),

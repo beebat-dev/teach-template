@@ -156,6 +156,15 @@ test.for(LIBRARIES)("shows %s from disk and offline", async (name, { open }) => 
   await page.getByText("The page holds everything that the part needs.").waitFor();
 });
 
+test("styles a lesson whose folder git ignores", async ({ open }) => {
+  // Tailwind reads this file as well, so the class is not written out here.
+  const source = `import { page } from "../../../examples/libraries/page.tsx";
+export default page("A width", <p className="w-[${100 + 37}px]">As wide as it says</p>);\n`;
+  await shop.written("own-style", source);
+  const page = await open("own-style");
+  expect((await page.getByText("As wide as it says").boundingBox())!.width).toBe(137);
+});
+
 test("drags a point with a finger and leaves the page where it is", async ({ open }) => {
   const page = await open("chart-to-drag", { phone: true });
   const point = page.getByRole("slider", { name: "Tuesday" });

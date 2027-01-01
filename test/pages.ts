@@ -47,11 +47,17 @@ export async function workshop() {
     },
     /** One file of examples/libraries as a page of its own. */
     library(name: string) {
+      return this.written(
+        name,
+        `export { default } from "../../../examples/libraries/${name}.tsx";\n`,
+      );
+    },
+    /** A lesson from its source, in a folder that git ignores. */
+    written(name: string, source: string) {
       if (!built.has(name)) {
         const folder = join(sources, name);
         mkdirSync(folder);
         cpSync(join(root, "test/fixture/lesson.json"), join(folder, "lesson.json"));
-        const source = `export { default } from "../../../examples/libraries/${name}.tsx";\n`;
         writeFileSync(join(folder, "lesson.tsx"), source);
         built.set(name, build(folder, name));
       }
