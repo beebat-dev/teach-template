@@ -1,0 +1,9 @@
+{
+  "ignorePatterns": ["dist/**", ".build/**"],
+  "plugins": ["typescript", "react", "unicorn", "oxc"],
+  "options": { "denyWarnings": true },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error"
+  }
+}

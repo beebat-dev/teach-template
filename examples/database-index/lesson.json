@@ -1,0 +1,140 @@
+{
+  "subject": "databases",
+  "name": "数据库",
+  "stage": "fast",
+  "lesson": "index",
+  "language": "zh-Hans",
+  "labels": {
+    "progress": "本课进度",
+    "position": "第 {n} 段，共 {total} 段",
+    "back": "上一段",
+    "tooEasy": "太简单，跳过这一段",
+    "nextSegment": "下一段",
+    "mapLink": "看整张地图",
+    "total": "全程大约 {n} 分钟",
+    "minutes": "约 {n} 分钟",
+    "skip": "跳过这一步",
+    "skipped": "这一步跳过了。",
+    "showAnswer": "看答案",
+    "answerShown": "答案是：{answer}",
+    "guessTag": "先猜",
+    "guessConfirm": "就猜这个",
+    "guessNoted": "记下了：{guess}。往下试试看。",
+    "guessRight": "你猜的是“{guess}”，猜对了！",
+    "guessWrong": "你猜的是“{guess}”，其实是：{answer}。",
+    "tryTag": "动手试",
+    "tryDone": "看看为什么",
+    "explainTitle": "刚才发生了什么",
+    "explainDone": "考考自己",
+    "optional": "想再深一步？可以不做，不算在预计时间里。",
+    "typedAnswer": "写下你的答案",
+    "check": "检查",
+    "right": "答对了",
+    "smallerTitle": "先想一个小一点的问题",
+    "smallerWrong": "不是这个。再看看图，换一个试试。",
+    "smallerRight": "对了。",
+    "hintTitle": "给你一个提示",
+    "workedTitle": "一起走一遍",
+    "answerIs": "所以答案是：{answer}",
+    "endTitle": "带走什么，接着去哪",
+    "openTag": "用自己的话说",
+    "openHint": "写两三句就好",
+    "compare": "对照要点",
+    "compareTitle": "对照一下，你提到了哪几点？",
+    "sandboxTag": "随便玩",
+    "nextTag": "下一站",
+    "nextAsk": "这几个问题还没有回答，你最想知道哪个？",
+    "madeOn": "这张地图做于 {date}。",
+    "thisLesson": "就是这节课",
+    "finished": "学完了",
+    "canFollow": "接下来可以学",
+    "after": "先学：{lessons}",
+    "newLesson": "一节新的课",
+    "ratingTag": "这节课怎么样",
+    "level": "难度",
+    "tooEasyRating": "太简单",
+    "rightRating": "合适",
+    "tooHardRating": "太难",
+    "interest": "有趣",
+    "stars": "{n} 颗星，共 5 颗",
+    "comment": "还有什么想说的？可以不写",
+    "submit": "提交结果",
+    "copy": "复制结果",
+    "submitted": "已经提交。回到对话里看点评吧。",
+    "alreadySubmitted": "之前已经提交过一次结果了。",
+    "submitFailed": "没有提交成功，答案都还在。可以再试一次，或者复制结果。",
+    "noAnswer": "没有等到回应，不知道有没有收到。去对话里看一眼，或者复制结果。",
+    "unreachable": "现在提交不了了，请复制结果，粘贴到对话里。",
+    "copied": "已经复制，粘贴到对话里就行。",
+    "copyRefused": "浏览器不让复制。请选中下面的文字，自己复制。",
+    "result": "结果",
+    "sources": "来源"
+  },
+  "map": {
+    "made": "2027-01-01",
+    "stages": [
+      {
+        "id": "store",
+        "name": "存取数据",
+        "goal": "能把一件事拆成几张表，再把数据查出来。"
+      },
+      {
+        "id": "fast",
+        "name": "查得快",
+        "goal": "能看出一个查询为什么慢，并让它变快。"
+      },
+      {
+        "id": "together",
+        "name": "多人同时用",
+        "goal": "能说清很多人同时改数据时，为什么不会乱。"
+      }
+    ],
+    "lessons": [
+      {
+        "id": "table",
+        "stage": "store",
+        "question": "一张表怎么装下一家店？",
+        "concept": "表和主键",
+        "after": [],
+        "fields": [],
+        "state": "finished"
+      },
+      {
+        "id": "join",
+        "stage": "store",
+        "question": "两张表怎么对上号？",
+        "concept": "连接",
+        "after": ["table"],
+        "fields": [],
+        "state": "finished"
+      },
+      {
+        "id": "index",
+        "stage": "fast",
+        "question": "数据库索引为什么快？",
+        "concept": "索引",
+        "after": ["table"],
+        "fields": ["图书馆学"],
+        "state": "not started"
+      },
+      {
+        "id": "btree",
+        "stage": "fast",
+        "question": "索引在硬盘上长什么样？",
+        "concept": "B 树",
+        "after": ["index"],
+        "fields": ["计算机历史"],
+        "state": "not started"
+      },
+      {
+        "id": "plan",
+        "stage": "fast",
+        "question": "数据库怎么决定走哪条路？",
+        "concept": "查询计划",
+        "after": ["index", "btree"],
+        "fields": ["统计"],
+        "state": "not started"
+      }
+    ]
+  }
+}

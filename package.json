@@ -1,0 +1,47 @@
+{
+  "name": "teach-template",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Builds an interactive lesson into one HTML file that works offline",
+  "type": "module",
+  "scripts": {
+    "build:example": "node build.mjs --lesson examples/database-index --client test/client.ts --out dist/database-index.html",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.10.0",
+    "@fontsource-variable/nunito": "6.0.2",
+    "@fontsource/maple-mono": "6.0.3",
+    "@tabler/icons-react": "3.65.0",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "class-variance-authority": "0.7.1",
+    "cn": "0.5.2",
+    "motion": "15.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sql.js": "1.17.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3",
+    "vite": "8.4.6",
+    "vite-plugin-singlefile": "2.3.4"
+  },
+  "devDependencies": {
+    "@types/sql.js": "1.16.1",
+    "oxfmt": "0.76.0",
+    "oxlint": "1.91.0",
+    "playwright": "1.65.1",
+    "vitest": "5.1.0"
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "packageManager": "pnpm@10.33.0"
+}
