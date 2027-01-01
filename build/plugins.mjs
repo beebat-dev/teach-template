@@ -1,0 +1,119 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { build } from "esbuild";
+import subsetFont from "subset-font";
+
+const root = join(import.meta.dirname, "..");
+const WORKER = "worker-source:";
+/** Stands in the style sheet until the characters of the whole page are known. */
+const KAI_FONT = "LESSONKAIFONT";
+
+/** MicroPython imports these two for Node, and a worker in a lesson cannot load them. */
+const MICROPYTHON_NODE = 'const path=await(import("path")),url=await(import("url")),';
+
+const micropython = {
+  name: "micropython",
+  setup(bundle) {
+    bundle.onLoad({ filter: /micropython\.mjs$/ }, async ({ path }) => {
+      const source = await readFile(path, "utf8");
+      if (!source.includes(MICROPYTHON_NODE)) {
+        throw new Error("MicroPython changed: its imports of Node modules were not found.");
+      }
+      return { contents: source.replace(MICROPYTHON_NODE, "const path={},url={},"), loader: "js" };
+    });
+  },
+};
+
+/** A page on disk cannot load a worker from a file, so each worker becomes one plain script in it. */
+const workers = {
+  name: "lesson-workers",
+  resolveId: (id) => (id.startsWith(WORKER) ? `\0${id}` : null),
+  async load(id) {
+    if (!id.startsWith(`\0${WORKER}`)) return null;
+    const name = id.slice(WORKER.length + 1);
+    const { outputFiles } = await build({
+      entryPoints: [join(root, "src/run", `${name}.worker.ts`)],
+      bundle: true,
+      write: false,
+      format: "iife",
+      platform: "browser",
+      target: "esnext",
+      minify: true,
+      charset: "ascii",
+      loader: { ".wasm": "binary" },
+      define: { "import.meta.url": "self.location.href" },
+      external: ["fs", "path", "crypto", "module", "url", "node:*"],
+      plugins: [micropython],
+      logLevel: "error",
+    });
+    return `export default ${JSON.stringify(`${outputFiles[0].text}\n//# sourceURL=${name}`)}`;
+  },
+};
+
+const KAI = "kai-font.css";
+const KAI_FILES = join(root, "node_modules/@fontsource/lxgw-wenkai");
+
+/** Fails for a character that the font has no picture of. */
+async function kaiFont(characters) {
+  const css = await readFile(join(KAI_FILES, "extra-400.css"), "utf8");
+  const ranges = [...css.matchAll(/U\+([0-9a-f]+)(?:-([0-9a-f]+))?/gi)].map(([, from, to]) => [
+    Number.parseInt(from, 16),
+    Number.parseInt(to ?? from, 16),
+  ]);
+  const missing = characters.filter((character) => {
+    const code = character.codePointAt(0);
+    return !ranges.some(([from, to]) => code >= from && code <= to);
+  });
+  if (missing.length) throw new Error(`The Kai font has no ${missing.join(" ")}`);
+  const font = await readFile(join(KAI_FILES, "files/lxgw-wenkai-extra-400-normal.woff2"));
+  const subset = await subsetFont(font, characters.join(""), { targetFormat: "woff2" });
+  return subset.toString("base64");
+}
+
+/** Collects the characters of every kai`...` in the page and embeds the font with only these. */
+function kai() {
+  const characters = new Set();
+  const collect = {
+    name: "lesson-kai-characters",
+    enforce: "pre",
+    resolveId: (id) => (id === KAI ? `\0${KAI}` : null),
+    load: (id) =>
+      id === `\0${KAI}`
+        ? `/*! LXGW WenKai, SIL Open Font License 1.1, https://github.com/lxgw/LxgwWenKai */
+@font-face{font-family:"Lesson Kai";src:url(data:font/woff2;base64,${KAI_FONT}) format("woff2")}`
+        : null,
+    transform(code, id) {
+      if (!/\.tsx?$/.test(id)) return;
+      for (const [, text] of code.matchAll(/(?<![\w-])kai`([^`]*)`/g)) {
+        if (text.includes("${")) throw new Error(`Write the whole text into kai\`\`: ${text}`);
+        for (const character of text.replaceAll(/\s/g, "")) characters.add(character);
+      }
+    },
+  };
+  // Runs after Vite wrote the style sheet and before it goes into the page.
+  const embed = {
+    name: "lesson-kai-font",
+    enforce: "post",
+    async generateBundle(_, files) {
+      const styles = Object.values(files).filter(
+        ({ source }) => typeof source === "string" && source.includes(KAI_FONT),
+      );
+      if (!styles.length) return;
+      const font = await kaiFont([...characters]);
+      for (const file of styles) file.source = file.source.replace(KAI_FONT, font);
+    },
+  };
+  return [collect, embed];
+}
+
+/** KaTeX names each font in three formats, and every browser of today reads the first. */
+const katexFonts = {
+  name: "lesson-katex-fonts",
+  enforce: "pre",
+  transform: (code, id) =>
+    /katex.*\.css$/.test(id)
+      ? code.replaceAll(/,\s*url\([^)]*\.(?:woff|ttf)\)\s*format\("[^"]*"\)/g, "")
+      : null,
+};
+
+export const pagePlugins = () => [workers, ...kai(), katexFonts];

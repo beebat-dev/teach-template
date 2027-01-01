@@ -26,3 +26,25 @@ declare module "page-feedback" {
 declare module "sql.js/dist/sql-wasm-inline.js" {
   export { default } from "sql.js";
 }
+
+/** The plain script of a worker in src/run/, bundled by build.mjs. */
+declare module "worker-source:*" {
+  const source: string;
+  export default source;
+}
+
+declare module "*.wasm" {
+  const bytes: Uint8Array<ArrayBuffer>;
+  export default bytes;
+}
+
+declare module "sql.js/dist/sql-wasm.js" {
+  export { default } from "sql.js";
+}
+
+declare module "@micropython/micropython-webassembly-pyscript/micropython.mjs" {
+  export function loadMicroPython(options: {
+    url: string;
+    stdout: (line: string) => void;
+  }): Promise<{ runPython(code: string): unknown }>;
+}

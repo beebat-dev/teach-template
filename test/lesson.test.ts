@@ -1,37 +1,18 @@
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
-import {
-  type Browser,
-  type BrowserContext,
-  type BrowserContextOptions,
-  chromium,
-  type Page,
-} from "playwright";
+import type { BrowserContextOptions, Page } from "playwright";
 import { afterAll, beforeAll, expect, test as base } from "vitest";
 import type { Result } from "../src/lesson/data.ts";
+import { serve, workshop } from "./pages.ts";
 
-const root = join(import.meta.dirname, "..");
-const dir = mkdtempSync(join(tmpdir(), "teach-template-"));
-const file = join(dir, "halves.html");
 const SERVED = "http://127.0.0.1/lesson/";
-let browser: Browser;
+let shop: Awaited<ReturnType<typeof workshop>>;
+let file: string;
 
 beforeAll(async () => {
-  execFileSync(
-    process.execPath,
-    ["build.mjs", "--lesson", "test/fixture", "--client", "test/client.ts", "--out", file],
-    { cwd: root, stdio: ["ignore", "ignore", "inherit"] },
-  );
-  browser = await chromium.launch();
+  shop = await workshop();
+  file = await shop.lesson("test/fixture");
 });
 
-afterAll(async () => {
-  await browser?.close();
-  rmSync(dir, { recursive: true, force: true });
-});
+afterAll(() => shop?.close());
 
 type Open = (options?: BrowserContextOptions) => Promise<Page>;
 type Serve = () => Promise<{ page: Page; submitted: () => Result | undefined }>;
@@ -45,32 +26,15 @@ const test = base.extend<{ openLesson: Open; serveLesson: Serve }>({
     await provide(async () => {
       const page = await openLesson();
       let result: Result | undefined;
-      await page.route(SERVED, async (route) => {
-        if (route.request().method() === "POST") result = route.request().postDataJSON();
-        await route.fulfill({ contentType: "text/html", body: readFileSync(file, "utf8") });
-      });
-      await page.goto(SERVED);
+      await serve(page, file, SERVED, (body) => (result = body as Result));
       return { page, submitted: () => result };
     });
   },
   // oxlint-disable-next-line no-empty-pattern -- Vitest reads the needed fixtures from the pattern.
   openLesson: async ({}, provide) => {
-    const contexts: BrowserContext[] = [];
-    const errors: string[] = [];
-    await provide(async (options = {}) => {
-      const context = await browser.newContext({ offline: true, ...options });
-      contexts.push(context);
-      context.setDefaultTimeout(4000);
-      const page = await context.newPage();
-      page.on("pageerror", (error) => errors.push(error.message));
-      page.on("console", (message) => {
-        if (message.type() === "error") errors.push(message.text());
-      });
-      await page.goto(pathToFileURL(file).href);
-      return page;
-    });
-    await Promise.all(contexts.map((context) => context.close()));
-    expect(errors).toEqual([]);
+    const visitor = shop.visitor();
+    await provide((options) => visitor.open(file, options));
+    await visitor.close();
   },
 });
 

@@ -7,10 +7,7 @@ export const ROWS = 200_000;
 let opened: Promise<Database> | undefined;
 
 /** 200,000 people in no order of their names. `lucky` is a number from 0 to 200,002, each once. */
-async function open() {
-  const sql = await init();
-  const database = new sql.Database();
-  database.run(`
+export const TABLE = `
     create table people(id integer primary key, name text, city text, age int, lucky int, note text);
     with recursive counter(i) as (
       select 1 union all select i + 1 from counter where i < ${ROWS}
@@ -21,7 +18,12 @@ async function open() {
       18 + i % 60, (i * 7919) % 200003, hex(zeroblob(28))
     from counter;
     create index by_lucky on people(lucky);
-  `);
+  `;
+
+async function open() {
+  const sql = await init();
+  const database = new sql.Database();
+  database.run(TABLE);
   return database;
 }
 

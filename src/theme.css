@@ -18,6 +18,7 @@
   --font-sans:
     "Nunito Variable", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC",
     system-ui, sans-serif;
+  --font-kai: "Lesson Kai", "STKaiti", "KaiTi", serif;
   --font-mono:
     "Maple Mono", ui-monospace, Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace;
   --color-background: var(--background);
@@ -93,11 +94,11 @@
   --info-soft: #ddf4ff;
   --info-ink: #0b5f8a;
   --star: #ffc800;
-  --chart-1: #1cb0f6;
-  --chart-2: #ff9600;
-  --chart-3: #58cc02;
-  --chart-4: #ce82ff;
-  --chart-5: #ff4b4b;
+  --chart-1: #1899d6;
+  --chart-2: #dd7900;
+  --chart-3: #a560e8;
+  --chart-4: #58a700;
+  --chart-5: #e5408f;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -130,11 +131,11 @@
     --info-foreground: #04202e;
     --info-soft: #1c3b4c;
     --info-ink: #a5e0ff;
-    --chart-1: #49c0f8;
-    --chart-2: #ffb020;
-    --chart-3: #93d333;
-    --chart-4: #d9a5ff;
-    --chart-5: #ff7b7b;
+    --chart-1: #1fa6e8;
+    --chart-2: #dd8500;
+    --chart-3: #b57bee;
+    --chart-4: #6fae2a;
+    --chart-5: #ee5f9f;
   }
 }
 

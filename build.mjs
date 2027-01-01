@@ -7,6 +7,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { build } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
+import { pagePlugins } from "./build/plugins.mjs";
 import { LABELS } from "./src/lesson/labels.ts";
 
 const HELP = `Usage:
@@ -92,6 +93,7 @@ async function main(values) {
                 .replace("%TITLE%", () => escape(lesson.question)),
           },
         },
+        ...pagePlugins(),
         react(),
         tailwindcss(),
         viteSingleFile(),

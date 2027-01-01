@@ -36,6 +36,8 @@ export function useGuess() {
   const { state, update } = useSegment();
   return {
     guess: typeof state.guess === "object" ? state.guess.text : undefined,
+    /** True after the guess, and also after the person skipped it or asked for the answer. */
+    settled: state.guess !== undefined,
     make: (text: string, right: boolean) =>
       update({ guess: { text, right }, tried: true, attempt: "done" }),
   };

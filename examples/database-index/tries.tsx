@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { cn } from "cn";
+import { CodeRunner } from "@/blocks/code-runner.tsx";
+import { sql } from "@/run/sql.ts";
 import { Feedback, useAttempt, useKept } from "@/lesson/index.ts";
 import { Button } from "@/ui/button.tsx";
 import { Slider } from "@/ui/slider.tsx";
-import { inMs, planOf, ROWS, time, timeOfOne, useDatabase } from "./database.ts";
+import { inMs, planOf, ROWS, TABLE, time, timeOfOne, useDatabase } from "./database.ts";
 import { Choices, Crowd, inGroups, Track } from "./pictures.tsx";
 
 const PEOPLE = 1_000_000;
@@ -617,6 +619,17 @@ export function Playground() {
           </span>
         </div>
       )}
+      <h4 className="font-bold">也可以自己写 SQL</h4>
+      <p>
+        先运行一次，看数据库打算怎么查。再写一句 <code>create index by_name on people(name);</code>{" "}
+        放在最前面，看看回答变了没有。
+      </p>
+      <CodeRunner
+        label="自己写 SQL"
+        language={sql}
+        setup={TABLE}
+        code="explain query plan select * from people where name = 'u123456';"
+      />
     </>
   );
 }

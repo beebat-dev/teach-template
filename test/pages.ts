@@ -1,0 +1,105 @@
+import { execFile } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { promisify } from "node:util";
+import {
+  type Browser,
+  type BrowserContext,
+  type BrowserContextOptions,
+  chromium,
+  type Page,
+} from "playwright";
+import { expect } from "vitest";
+
+const run = promisify(execFile);
+const root = join(import.meta.dirname, "..");
+
+/** Keeps the pages of one test file, builds each once and removes them at the end. */
+export async function workshop() {
+  const out = mkdtempSync(join(tmpdir(), "teach-template-"));
+  mkdirSync(join(root, ".build"), { recursive: true });
+  const sources = mkdtempSync(join(root, ".build", "examples-"));
+  const browser: Browser = await chromium.launch();
+  const built = new Map<string, Promise<string>>();
+  const waiting: Promise<unknown>[] = [];
+
+  /** Builds a folder that holds a lesson. Four builds run at the same time at most. */
+  const build = (folder: string, name: string) => {
+    const started = async () => {
+      const file = join(out, `${name}.html`);
+      const options = ["--lesson", folder, "--client", "test/client.ts", "--out", file];
+      await run(process.execPath, ["build.mjs", ...options], { cwd: root });
+      return file;
+    };
+    const lane = built.size % 4;
+    const page = (waiting[lane] ?? Promise.resolve()).then(started);
+    waiting[lane] = page.catch(() => undefined);
+    return page;
+  };
+
+  return {
+    lesson(folder: string) {
+      const name = folder.replaceAll("/", "-");
+      if (!built.has(name)) built.set(name, build(folder, name));
+      return built.get(name)!;
+    },
+    /** One file of examples/libraries as a page of its own. */
+    library(name: string) {
+      if (!built.has(name)) {
+        const folder = join(sources, name);
+        mkdirSync(folder);
+        cpSync(join(root, "test/fixture/lesson.json"), join(folder, "lesson.json"));
+        const source = `export { default } from "../../../examples/libraries/${name}.tsx";\n`;
+        writeFileSync(join(folder, "lesson.tsx"), source);
+        built.set(name, build(folder, name));
+      }
+      return built.get(name)!;
+    },
+    /** Opens pages for one test. `close` fails when one of them reported an error or asked for a file. */
+    visitor() {
+      const contexts: BrowserContext[] = [];
+      const faults: string[] = [];
+      return {
+        async open(file: string, options: BrowserContextOptions = {}) {
+          const context = await browser.newContext({ offline: true, ...options });
+          contexts.push(context);
+          context.setDefaultTimeout(4000);
+          const page = await context.newPage();
+          page.on("pageerror", (error) => faults.push(error.message));
+          page.on("console", (message) => {
+            if (message.type() === "error") faults.push(message.text());
+          });
+          page.on("request", (request) => {
+            if (/^https?:\/\/(?!127\.0\.0\.1\/)/.test(request.url())) faults.push(request.url());
+          });
+          await page.goto(pathToFileURL(file).href);
+          return page;
+        },
+        async close() {
+          await Promise.all(contexts.map((context) => context.close()));
+          expect(faults).toEqual([]);
+        },
+      };
+    },
+    async close() {
+      await browser.close();
+      for (const folder of [out, sources]) rmSync(folder, { recursive: true, force: true });
+    },
+  };
+}
+
+/** Gives the page over HTTP, as the helper of the skill does, and hands over what it submits. */
+export async function serve(
+  page: Page,
+  file: string,
+  address: string,
+  onSubmit?: (body: unknown) => void,
+) {
+  await page.route(address, async (route) => {
+    if (route.request().method() === "POST") onSubmit?.(route.request().postDataJSON());
+    await route.fulfill({ contentType: "text/html", body: readFileSync(file, "utf8") });
+  });
+  await page.goto(address);
+}
