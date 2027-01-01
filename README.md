@@ -4,7 +4,7 @@ Builds an interactive lesson into one HTML file that works offline. You write wh
 
 ## Build the example
 
-Needs Node 26 and pnpm.
+Needs Node 26 and pnpm. The template uses React and Vite, oxfmt to format, oxlint to lint and tsgo to check types.
 
 ```
 pnpm install --frozen-lockfile --ignore-scripts
