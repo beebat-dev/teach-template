@@ -11,7 +11,13 @@ beforeAll(async () => {
 
 afterAll(() => shop?.close());
 
-type OpenOptions = { dark?: boolean; still?: boolean; clock?: boolean; served?: boolean };
+type OpenOptions = {
+  dark?: boolean;
+  still?: boolean;
+  clock?: boolean;
+  served?: boolean;
+  phone?: boolean;
+};
 type Open = (name: string, options?: OpenOptions) => Promise<Page>;
 
 /** `open` shows the part of one library page. The test fails when a page reports an error. */
@@ -19,11 +25,12 @@ const test = base.extend<{ open: Open }>({
   // oxlint-disable-next-line no-empty-pattern -- Vitest reads the needed fixtures from the pattern.
   open: async ({}, provide) => {
     const visitor = shop.visitor();
-    await provide(async (name, { dark, still, clock, served } = {}) => {
+    await provide(async (name, { dark, still, clock, served, phone } = {}) => {
       const file = await shop.library(name);
       const page = await visitor.open(file, {
         colorScheme: dark ? "dark" : "light",
         reducedMotion: still ? "reduce" : "no-preference",
+        ...(phone && { hasTouch: true, isMobile: true, viewport: { width: 390, height: 700 } }),
       });
       if (clock) await page.clock.install();
       if (served) await serve(page, file, "http://127.0.0.1/lesson/");
@@ -147,6 +154,27 @@ test.for(LIBRARIES)("shows %s from disk and offline", async (name, { open }) => 
   await page.getByRole("button", { name: "I have tried it" }).click();
   await page.getByRole("button", { name: "¤Show me why" }).click();
   await page.getByText("The page holds everything that the part needs.").waitFor();
+});
+
+test("drags a point with a finger and leaves the page where it is", async ({ open }) => {
+  const page = await open("chart-to-drag", { phone: true });
+  const point = page.getByRole("slider", { name: "Tuesday" });
+  await point.scrollIntoViewIfNeeded();
+  const box = (await point.boundingBox())!;
+  const before = await page.evaluate(() => window.scrollY);
+  const finger = await page.context().newCDPSession(page);
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", up = 0) =>
+    finger.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: type === "touchEnd" ? [] : [{ x, y: y - up }],
+    });
+  await touch("touchStart");
+  for (let up = 15; up <= 90; up += 15) await touch("touchMove", up);
+  await touch("touchEnd");
+  expect(Number(await point.getAttribute("aria-valuenow"))).toBeGreaterThan(6);
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
 });
 
 test("lets a person drag a point with the mouse and with the keyboard", async ({ open }) => {

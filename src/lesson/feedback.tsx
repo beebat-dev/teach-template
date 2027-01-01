@@ -119,13 +119,18 @@ export function Feedback({ mood, title, children, confetti }: FeedbackProps) {
       role="status"
       initial={!still && { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className={cn("relative flex items-start gap-3 rounded-2xl p-4", TONES[mood])}
+      className={cn(
+        "relative grid grid-cols-[auto_1fr] items-center gap-3 rounded-2xl p-4 sm:flex sm:items-start",
+        TONES[mood],
+      )}
     >
       {confetti && <Confetti />}
       <Bookworm mood={mood} />
-      <div className="grid min-w-0 flex-1 gap-2 self-center">
+      <div className="contents min-w-0 flex-1 gap-2 self-center sm:grid">
         {title && <b>{title}</b>}
-        {children}
+        <div className={cn("grid min-w-0 gap-2 empty:hidden", title && "max-sm:col-span-full")}>
+          {children}
+        </div>
       </div>
     </motion.div>
   );

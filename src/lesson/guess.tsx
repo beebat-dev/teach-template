@@ -114,7 +114,7 @@ export function GuessStep({ guess }: { guess: Guess }) {
         {guess.ask}
       </h3>
       {"draw" in guess ? guess.draw : <PickGuess guess={guess} askId={askId} />}
-      {typeof state.guess === "object" && (
+      {typeof state.guess === "object" && !("draw" in guess) && (
         <p className="font-bold text-info-ink">
           {label("guessNoted", { guess: state.guess.text })}
         </p>

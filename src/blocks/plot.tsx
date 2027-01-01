@@ -160,6 +160,16 @@ export function Handle({
   onChange,
 }: HandleProps) {
   const dragging = useRef(false);
+  const handle = useRef<SVGGElement>(null);
+  const draggable = scale !== undefined;
+  // Chromium ignores touch-action inside an SVG, and React listens to touchstart passively.
+  useEffect(() => {
+    if (!draggable) return;
+    const element = handle.current!;
+    const keepPage = (event: TouchEvent) => event.preventDefault();
+    element.addEventListener("touchstart", keepPage, { passive: false });
+    return () => element.removeEventListener("touchstart", keepPage);
+  }, [draggable]);
   const onKeyDown = (event: KeyboardEvent) => {
     const moves: Record<string, number> = {
       ArrowUp: value + axis.step,
@@ -192,6 +202,7 @@ export function Handle({
   };
   return (
     <g
+      ref={handle}
       role="slider"
       tabIndex={0}
       aria-label={name}
@@ -203,7 +214,7 @@ export function Handle({
       transform={`translate(${at.x} ${at.y})`}
       onKeyDown={onKeyDown}
       {...handlers}
-      className={cn("group outline-none", scale && "cursor-ns-resize touch-none")}
+      className={cn("group outline-none", scale && "cursor-ns-resize")}
     >
       <circle r={22} fill="transparent" />
       <circle

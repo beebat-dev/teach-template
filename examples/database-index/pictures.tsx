@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { cn } from "cn";
 import { Button } from "@/ui/button.tsx";
+import { Choices } from "@/ui/choices.tsx";
 
 export const inGroups = (value: number) => value.toLocaleString("en-US");
 
@@ -20,37 +21,6 @@ export function Person({ shirt }: { shirt: number }) {
       <path d="M4 7a6 6 0 0 1 12 0q-6-3-12 0Z" fill="#4a3728" />
       <path d="M1 30V24a9 8 0 0 1 18 0v6Z" fill={SHIRTS[shirt % SHIRTS.length]} />
     </svg>
-  );
-}
-
-/** A row of buttons of which one is chosen. */
-export function Choices<Value extends string>({
-  name,
-  options,
-  chosen,
-  onChoose,
-}: {
-  name?: string;
-  options: readonly Value[];
-  chosen?: Value;
-  onChoose: (value: Value) => void;
-}) {
-  return (
-    <div role="group" aria-label={name} className="flex flex-wrap items-center gap-2">
-      {name && <b className="min-w-8">{name}</b>}
-      {options.map((option) => (
-        <Button
-          key={option}
-          size="sm"
-          variant="outline"
-          aria-pressed={chosen === option}
-          className={cn(chosen === option && "border-info bg-info-soft text-info-ink")}
-          onClick={() => onChoose(option)}
-        >
-          {option}
-        </Button>
-      ))}
-    </div>
   );
 }
 

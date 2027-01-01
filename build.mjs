@@ -107,7 +107,7 @@ async function main(values) {
         },
       },
       build: { outDir: join(work, "out"), chunkSizeWarningLimit: 20_000 },
-    });
+    }).catch((error) => fail(`the page could not be built\n${error.message}`));
     const out = resolve(values.out);
     mkdirSync(dirname(out), { recursive: true });
     copyFileSync(join(work, "out", "index.html"), out);

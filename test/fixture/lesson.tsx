@@ -1,4 +1,4 @@
-import { Lesson, Segment, useAttempt, useGuess } from "@/lesson/index.ts";
+import { Lesson, type Question, Segment, useAttempt, useGuess } from "@/lesson/index.ts";
 
 function Press() {
   const { finish } = useAttempt();
@@ -14,7 +14,7 @@ function Line() {
   );
 }
 
-const question = (id: string) => ({
+const question = (id: string): Question => ({
   ask: `·Question ${id}`,
   options: ["·No", "·Maybe", "·Never", "·Yes"],
   right: "·Yes",

@@ -42,9 +42,9 @@ export const page = (title: string, part: ReactNode) => (
         }}
         explain={<p>The page holds everything that the part needs.</p>}
         question={{
-          ask: "Does this part need a network?",
-          options: ["Yes", "No"],
-          right: "No",
+          ask: "What does this part load from the network?",
+          options: ["Nothing", "A font", "A script", "A picture"],
+          right: "Nothing",
           why: "Everything is in this one file.",
           smaller: {
             ask: "How many files does this lesson have?",

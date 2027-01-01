@@ -7,6 +7,9 @@ import { Panel, WayOut } from "./parts.tsx";
 
 type Choice = { options: string[]; right: string };
 
+/** Four at least: with three, two wrong answers leave only the right one, and `worked` never shows. */
+type WideChoice = { options: [string, string, string, string, ...string[]]; right: string };
+
 /** An answer that the person types. `right` is the form that the page shows. */
 type Typed = { typed: "text" | "number"; check: (answer: string) => boolean; right: string };
 
@@ -23,7 +26,7 @@ export type Question = {
   hint: ReactNode;
   /** After the third. The page adds the right answer at its end. */
   worked: ReactNode;
-} & (Choice | Typed);
+} & (WideChoice | Typed);
 
 const hash = (text: string) =>
   [...text].reduce((sum, character) => (sum * 31 + character.charCodeAt(0)) >>> 0, 7);

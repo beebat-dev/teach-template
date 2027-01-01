@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { build } from "esbuild";
 import subsetFont from "subset-font";
 
@@ -54,7 +54,8 @@ const KAI = "kai-font.css";
 const KAI_FILES = join(root, "node_modules/@fontsource/lxgw-wenkai");
 
 /** Fails for a character that the font has no picture of. */
-async function kaiFont(characters) {
+async function kaiFont(used) {
+  const characters = [...used.keys()];
   const css = await readFile(join(KAI_FILES, "extra-400.css"), "utf8");
   const ranges = [...css.matchAll(/U\+([0-9a-f]+)(?:-([0-9a-f]+))?/gi)].map(([, from, to]) => [
     Number.parseInt(from, 16),
@@ -64,7 +65,12 @@ async function kaiFont(characters) {
     const code = character.codePointAt(0);
     return !ranges.some(([from, to]) => code >= from && code <= to);
   });
-  if (missing.length) throw new Error(`The Kai font has no ${missing.join(" ")}`);
+  if (missing.length) {
+    const files = [...new Set(missing.map((character) => used.get(character)))];
+    throw new Error(
+      `The Kai font has no ${missing.join(" ")}, used in kai\`\` in ${files.join(", ")}`,
+    );
+  }
   const font = await readFile(join(KAI_FILES, "files/lxgw-wenkai-extra-400-normal.woff2"));
   const subset = await subsetFont(font, characters.join(""), { targetFormat: "woff2" });
   return subset.toString("base64");
@@ -72,7 +78,8 @@ async function kaiFont(characters) {
 
 /** Collects the characters of every kai`...` in the page and embeds the font with only these. */
 function kai() {
-  const characters = new Set();
+  /** Each character with the file that uses it. */
+  const characters = new Map();
   const collect = {
     name: "lesson-kai-characters",
     enforce: "pre",
@@ -86,7 +93,7 @@ function kai() {
       if (!/\.tsx?$/.test(id)) return;
       for (const [, text] of code.matchAll(/(?<![\w-])kai`([^`]*)`/g)) {
         if (text.includes("${")) throw new Error(`Write the whole text into kai\`\`: ${text}`);
-        for (const character of text.replaceAll(/\s/g, "")) characters.add(character);
+        for (const character of text.replaceAll(/\s/g, "")) characters.set(character, basename(id));
       }
     },
   };
@@ -99,7 +106,7 @@ function kai() {
         ({ source }) => typeof source === "string" && source.includes(KAI_FONT),
       );
       if (!styles.length) return;
-      const font = await kaiFont([...characters]);
+      const font = await kaiFont(characters);
       for (const file of styles) file.source = file.source.replace(KAI_FONT, font);
     },
   };

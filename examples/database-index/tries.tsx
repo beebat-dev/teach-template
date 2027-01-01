@@ -4,9 +4,10 @@ import { CodeRunner } from "@/blocks/code-runner.tsx";
 import { sql } from "@/run/sql.ts";
 import { Feedback, useAttempt, useKept } from "@/lesson/index.ts";
 import { Button } from "@/ui/button.tsx";
+import { Choices } from "@/ui/choices.tsx";
 import { Slider } from "@/ui/slider.tsx";
 import { inMs, planOf, ROWS, TABLE, time, timeOfOne, useDatabase } from "./database.ts";
-import { Choices, Crowd, inGroups, Track } from "./pictures.tsx";
+import { Crowd, inGroups, Track } from "./pictures.tsx";
 
 const PEOPLE = 1_000_000;
 const someone = () => 1 + Math.floor(Math.random() * PEOPLE);

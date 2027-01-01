@@ -152,6 +152,7 @@ test("takes a drawn guess as the try (B18)", async ({ openLesson }) => {
   await press(page, "·Draw a falling line");
   await sees(page, "·Explanation two");
   await sees(page, "¤You guessed ·a falling line, but it is ·a rising line");
+  expect(await count(page, "¤Noted")).toBe(0);
 });
 
 async function skipToEnd(page: Page) {
