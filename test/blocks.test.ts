@@ -32,7 +32,11 @@ const test = base.extend<{ open: Open }>({
         reducedMotion: still ? "reduce" : "no-preference",
         ...(phone && { hasTouch: true, isMobile: true, viewport: { width: 390, height: 700 } }),
       });
-      if (clock) await page.clock.install();
+      if (clock) {
+        await page.clock.install();
+        // Without a pause real time counts as well, and a slow machine runs into the limit.
+        await page.clock.pauseAt(Date.now() + 1000);
+      }
       if (served) await serve(page, file, "http://127.0.0.1/lesson/");
       await reach(page);
       return page;
