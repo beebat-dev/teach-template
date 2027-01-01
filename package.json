@@ -6,7 +6,8 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build:example": "node build.ts --lesson examples/database-index --client test/client.ts --out dist/database-index.html",
+    "build": "node build.ts --lesson examples/database-index --client test/client.ts --out dist/database-index.html",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "lint": "oxlint",
