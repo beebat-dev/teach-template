@@ -82,11 +82,7 @@ async function main(values: Options) {
     try {
       execFileSync(
         process.execPath,
-        [
-          join(root, "node_modules/@typescript/native-preview/bin/tsgo"),
-          "-p",
-          join(work, "tsconfig.json"),
-        ],
+        [join(root, "node_modules/tsrs/bin/tsrs"), "-p", join(work, "tsconfig.json")],
         { cwd: root, encoding: "utf8" },
       );
     } catch (error) {

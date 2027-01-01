@@ -3,7 +3,7 @@
   "ignorePatterns": ["dist/**", ".build/**"],
   "plugins": ["typescript", "react", "unicorn", "oxc", "import", "promise", "jsx-a11y"],
   "categories": { "correctness": "error", "suspicious": "error", "perf": "error" },
-  // typeAware runs the rules of tsgolint, which know the type of each value.
+  // typeAware runs the rules that know the type of each value. tsrs gives them the types.
   "options": {
     "denyWarnings": true,
     "typeAware": true,

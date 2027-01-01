@@ -11,7 +11,7 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "lint": "oxlint",
-    "typecheck": "tsgo --noEmit",
+    "typecheck": "tsrs --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
@@ -77,11 +77,10 @@
   "devDependencies": {
     "@types/sql.js": "1.16.1",
     "@types/subset-font": "2.3.0",
-    "@typescript/native-preview": "7.0.0-dev.20260707.2",
     "oxfmt": "0.76.0",
-    "oxlint": "1.91.0",
-    "oxlint-tsgolint": "7.1.2000",
+    "oxlint": "1.100.0",
     "playwright": "1.65.1",
+    "tsrs": "7.1.1",
     "vitest": "5.1.0"
   },
   "engines": {
