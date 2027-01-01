@@ -6,12 +6,18 @@ import {
   useEffect,
   useRef,
 } from "react";
-import { IconArrowLeft, IconChevronRight, IconPlayerSkipForwardFilled } from "@tabler/icons-react";
+import {
+  IconArrowLeft,
+  IconChevronDown,
+  IconChevronRight,
+  IconClock,
+  IconPlayerSkipForwardFilled,
+} from "@tabler/icons-react";
 import { Button } from "@/ui/button.tsx";
 import { Progress } from "@/ui/progress.tsx";
 import { useData, useLabel, useProgress } from "./context.tsx";
-import { End, MapLink, type Source } from "./end.tsx";
-import type { NextQuestion } from "./path.tsx";
+import { End, type Source } from "./end.tsx";
+import { MapDialog, type NextQuestion } from "./path.tsx";
 import { type SegmentProps, SegmentView } from "./segment.tsx";
 
 export type LessonProps = {
@@ -88,7 +94,7 @@ function Top() {
         </span>
       ))}
       <span className="ml-auto">
-        <MapLink />
+        <MapDialog />
       </span>
     </header>
   );
@@ -105,19 +111,47 @@ function Opening({ intro, segments, endMinutes }: OpeningProps) {
     <div className="grid gap-4">
       <h1 className="text-4xl">{map.lessons.find(({ id }) => id === lesson)?.question}</h1>
       <div className="text-lg text-muted-foreground">{intro}</div>
-      <div className="grid gap-2 rounded-2xl bg-secondary p-4 text-sm">
-        <b>{label("total", { n: total })}</b>
-        <ol className="grid gap-1 sm:grid-cols-2 sm:gap-x-6">
-          {parts.map(({ id, title, minutes }) => (
-            <li key={id} className="flex justify-between gap-3">
-              <span>{title}</span>
-              <span className="shrink-0 text-muted-foreground">
+      <details className="unfold group rounded-3xl border-2 border-border bg-card has-[summary:focus-visible]:border-ring has-[summary:focus-visible]:ring-3 has-[summary:focus-visible]:ring-ring/40">
+        <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 outline-none sm:px-5 [&::-webkit-details-marker]:hidden">
+          <span
+            aria-hidden
+            className="grid size-10 shrink-0 place-items-center rounded-xl bg-info-soft text-info-ink"
+          >
+            <IconClock className="size-6" />
+          </span>
+          <b className="text-base">{label("total", { n: total })}</b>
+          <span className="ml-auto text-sm whitespace-nowrap text-muted-foreground">
+            {label("steps", { n: parts.length })}
+          </span>
+          <IconChevronDown
+            aria-hidden
+            className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+          />
+        </summary>
+        <ol className="mx-4 border-t-2 border-border pt-2 pb-3 sm:mx-5">
+          {parts.map(({ id, title, minutes }, index) => (
+            <li
+              key={id}
+              aria-current={index === 0 ? "step" : undefined}
+              className="group/step relative flex items-center gap-3 py-2"
+            >
+              <span
+                aria-hidden
+                className="absolute top-1/2 left-5 h-full w-0.5 -translate-x-1/2 bg-border group-last/step:hidden"
+              />
+              <span aria-hidden className="relative grid w-10 shrink-0 place-items-center">
+                <span className="grid size-7 place-items-center rounded-full bg-muted text-sm font-extrabold text-muted-foreground group-aria-[current=step]/step:bg-info group-aria-[current=step]/step:text-info-foreground">
+                  {index + 1}
+                </span>
+              </span>
+              <span className="group-aria-[current=step]/step:font-extrabold">{title}</span>
+              <span className="ml-auto shrink-0 text-sm text-muted-foreground tabular-nums">
                 {label("minutes", { n: minutes })}
               </span>
             </li>
           ))}
         </ol>
-      </div>
+      </details>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { IconBookmarkFilled, IconCheck, IconLockFilled, IconStarFilled } from "@tabler/icons-react";
 import { cn } from "cn";
+import { Dialog } from "@/ui/dialog.tsx";
 import { useData, useLabel, useProgress } from "./context.tsx";
 import type { LessonFile, Stage } from "./data.ts";
 
@@ -114,26 +115,50 @@ function useEntries(next: NextQuestion[]) {
       stage?.name ?? "",
     ),
   ];
-  return {
-    parts: [...(data.map.stages ?? []), undefined].map((stage) => ({
-      stage,
-      entries: [
-        ...ofStage(stage),
-        ...(stage
-          ? []
-          : leadingOn(
-              next.filter((entry) => !entry.lesson && !entry.stage),
-              label("newLesson"),
-            )),
-      ],
-    })),
-  };
+  return [...(data.map.stages ?? []), undefined].map((stage) => ({
+    stage,
+    entries: [
+      ...ofStage(stage),
+      ...(stage
+        ? []
+        : leadingOn(
+            next.filter((entry) => !entry.lesson && !entry.stage),
+            label("newLesson"),
+          )),
+    ],
+  }));
+}
+
+function Stages({ parts }: { parts: { stage?: Stage; entries: Entry[] }[] }) {
+  return parts
+    .filter(({ stage, entries }) => stage || entries.length)
+    .map(({ stage, entries }) => (
+      <div key={stage?.id ?? ""} className="grid gap-3">
+        {stage && (
+          <div className="rounded-2xl bg-secondary px-4 py-3">
+            <h4 className="font-extrabold">{stage.name}</h4>
+            <p className="text-sm text-muted-foreground">{stage.goal}</p>
+          </div>
+        )}
+        <ol className="grid gap-3">
+          {entries.map((entry, place) => (
+            <li
+              key={entry.key}
+              aria-current={entry.mark === "this" ? "step" : undefined}
+              className="flex gap-3"
+            >
+              <NodeMark mark={entry.mark} place={place} />
+              <EntryCard entry={entry} />
+            </li>
+          ))}
+        </ol>
+      </div>
+    ));
 }
 
 /** The map as a path. The person chooses what comes next on it. */
 export function Path({ next, labelledBy }: { next: NextQuestion[]; labelledBy: string }) {
   const { progress, state } = useProgress();
-  const { parts } = useEntries(next);
   return (
     <RadioGroup
       aria-labelledby={labelledBy}
@@ -141,30 +166,46 @@ export function Path({ next, labelledBy }: { next: NextQuestion[]; labelledBy: s
       onValueChange={(value) => progress.update({ next: value as string })}
       className="grid gap-6"
     >
-      {parts
-        .filter(({ stage, entries }) => stage || entries.length)
-        .map(({ stage, entries }) => (
-          <div key={stage?.id ?? ""} className="grid gap-3">
-            {stage && (
-              <div className="rounded-2xl bg-secondary px-4 py-3">
-                <h4 className="font-extrabold">{stage.name}</h4>
-                <p className="text-sm text-muted-foreground">{stage.goal}</p>
-              </div>
-            )}
-            <ol className="grid gap-3">
-              {entries.map((entry, place) => (
-                <li
-                  key={entry.key}
-                  aria-current={entry.mark === "this" ? "step" : undefined}
-                  className="flex gap-3"
-                >
-                  <NodeMark mark={entry.mark} place={place} />
-                  <EntryCard entry={entry} />
-                </li>
-              ))}
-            </ol>
-          </div>
-        ))}
+      <Stages parts={useEntries(next)} />
     </RadioGroup>
+  );
+}
+
+export function MadeOn() {
+  const { language, map } = useData();
+  const label = useLabel();
+  const date = new Intl.DateTimeFormat(language, { dateStyle: "long", timeZone: "UTC" });
+  return (
+    <span className="text-sm text-muted-foreground">
+      {label("madeOn", { date: date.format(new Date(map.made)) })}
+    </span>
+  );
+}
+
+/** The same map to look at, over the page. */
+export function MapDialog() {
+  const { name } = useData();
+  const label = useLabel();
+  const parts = useEntries([]).map(({ stage, entries }) => ({
+    stage,
+    entries: entries.map((entry) => ({ ...entry, value: undefined })),
+  }));
+  // The helper serves only the lesson itself, so the map page can be opened only from disk.
+  const hasMapPage = location.protocol === "file:";
+  return (
+    <Dialog title={name} close={label("close")} trigger={label("openMap")}>
+      <Stages parts={parts} />
+      <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <MadeOn />
+        {hasMapPage && (
+          <a
+            href="map.html"
+            className="text-sm font-bold text-info-ink underline underline-offset-4"
+          >
+            {label("mapPage")}
+          </a>
+        )}
+      </p>
+    </Dialog>
   );
 }

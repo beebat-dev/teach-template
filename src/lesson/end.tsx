@@ -9,7 +9,7 @@ import { useData, useLabel, useProgress } from "./context.tsx";
 import { Feedback } from "./feedback.tsx";
 import type { Label } from "./labels.ts";
 import { Panel, Tag } from "./parts.tsx";
-import { type NextQuestion, Path } from "./path.tsx";
+import { MadeOn, type NextQuestion, Path } from "./path.tsx";
 import { resultOf } from "./result.ts";
 
 const FIELD =
@@ -51,10 +51,8 @@ function OpenQuestion({ open, points }: { open: string; points: string[] }) {
 }
 
 function NextStop({ next }: { next: NextQuestion[] }) {
-  const { language, map } = useData();
   const label = useLabel();
   const askId = useId();
-  const date = new Intl.DateTimeFormat(language, { dateStyle: "long", timeZone: "UTC" });
   return (
     <Panel>
       <Tag>{label("nextTag")}</Tag>
@@ -62,21 +60,8 @@ function NextStop({ next }: { next: NextQuestion[] }) {
         {label("nextAsk")}
       </h3>
       <Path next={next} labelledBy={askId} />
-      <p className="text-sm text-muted-foreground">
-        {label("madeOn", { date: date.format(new Date(map.made)) })} <MapLink />
-      </p>
+      <MadeOn />
     </Panel>
-  );
-}
-
-/** The helper serves only the lesson itself, so the map page can be opened only from disk. */
-export function MapLink() {
-  const label = useLabel();
-  if (location.protocol !== "file:") return null;
-  return (
-    <a href="map.html" className="font-bold text-info-ink underline underline-offset-4">
-      {label("mapLink")}
-    </a>
   );
 }
 

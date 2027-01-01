@@ -182,3 +182,24 @@
     transition: none !important;
   }
 }
+
+.unfold {
+  interpolate-size: allow-keywords;
+}
+
+.unfold::details-content {
+  height: 0;
+  overflow: clip;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .unfold::details-content {
+    transition:
+      height 0.3s ease,
+      content-visibility 0.3s allow-discrete;
+  }
+}
+
+.unfold[open]::details-content {
+  height: auto;
+}

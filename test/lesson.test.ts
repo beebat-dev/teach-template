@@ -280,6 +280,28 @@ test("copies the result that it would submit, and offers no Submit from disk (B2
   expect(JSON.parse(copied)).toMatchObject({ lesson: "halves", tooEasy: ["one", "two", "three"] });
 });
 
+test("keeps the steps of the lesson folded until the person opens them (B17)", async ({
+  openLesson,
+}) => {
+  const page = await openLesson();
+  const total = page.getByText("¤About 15 min in all");
+  await total.waitFor();
+  await sees(page, "¤4 steps");
+  const steps = page.getByRole("listitem").filter({ hasText: /¤About \d+ min/ });
+  expect(await steps.count()).toBe(0);
+
+  await total.click();
+
+  await expect
+    .poll(() => steps.allInnerTexts())
+    .toEqual([
+      expect.stringMatching(/·Segment one[^]*4 min/),
+      expect.stringMatching(/·Segment two[^]*5 min/),
+      expect.stringMatching(/·Segment three[^]*3 min/),
+      expect.stringMatching(/¤Before you go[^]*3 min/),
+    ]);
+});
+
 test("shows the planned minutes, and each source with its fact (B17, B27)", async ({
   openLesson,
 }) => {
@@ -335,15 +357,33 @@ test("names a question that leads past the lessons of the map (B25, B46)", async
   expect(submitted()).toMatchObject({ next: "·What about zero?" });
 });
 
+test("opens the whole map over the lesson and closes it again (B65)", async ({ serveLesson }) => {
+  const { page } = await serveLesson();
+  await press(page, "¤Whole map");
+  const map = page.getByRole("dialog", { name: "·Numbers" });
+  await map.getByText("¤Map of January 1, 2027").waitFor();
+  const entry = (text: string) => map.getByRole("listitem").filter({ hasText: text });
+  await entry("·What is a number?").getByText("¤Finished").waitFor();
+  await entry("·What is a half?").getByText("¤This lesson").waitFor();
+  await entry("·What is an eighth?").getByText("¤After ·quarter").waitFor();
+
+  await map.getByRole("button", { name: "¤Close" }).click();
+
+  await map.waitFor({ state: "detached" });
+  await page.getByRole("heading", { name: /·Segment one/ }).waitFor();
+});
+
 test("links to the map page from disk and not from the helper (B66)", async ({
   openLesson,
   serveLesson,
 }) => {
-  const link = (page: Page) => page.getByRole("link", { name: "¤Map of the subject" }).first();
-  expect(await link(await openLesson()).getAttribute("href")).toBe("map.html");
-  const { page } = await serveLesson();
-  await sees(page, "·A short lesson");
-  expect(await link(page).count()).toBe(0);
+  const linkOn = async (page: Page) => {
+    await press(page, "¤Whole map");
+    await page.getByRole("dialog").waitFor();
+    return page.getByRole("link", { name: "¤Newest map" });
+  };
+  expect(await (await linkOn(await openLesson())).getAttribute("href")).toBe("map.html");
+  expect(await (await linkOn((await serveLesson()).page)).count()).toBe(0);
 });
 
 test("offers the deeper step outside the planned time, and counts only a visible page (B21, B46)", async ({
