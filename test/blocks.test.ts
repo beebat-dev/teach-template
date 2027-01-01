@@ -349,8 +349,12 @@ test("embeds only the Kai-style characters a page uses", async ({ open }) => {
       pen.fillText(character, 5, 45);
       return pen.getImageData(0, 0, 60, 60).data.join();
     };
-    const embedded = (character: string) =>
-      ink(character, '"Lesson Kai", sans-serif') !== ink(character, "sans-serif");
+    // Without a Chinese font on the machine, a missing character is the empty box of the Kai font.
+    const box = ink("\u0378", '"Lesson Kai", sans-serif');
+    const embedded = (character: string) => {
+      const kai = ink(character, '"Lesson Kai", sans-serif');
+      return kai !== ink(character, "sans-serif") && kai !== box;
+    };
     return {
       quoted: [..."国破山河在，城春草木深。"].map(embedded),
       other: [..."龙杜甫"].map(embedded),
