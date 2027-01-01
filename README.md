@@ -120,7 +120,7 @@ Controls are in `@/ui/`: `Button`, `Slider`, `Choices` (a row of buttons of whic
 
 For a picture of your own, draw SVG in React and use the colors of the theme: `var(--chart-1)` to `var(--chart-5)` for things to tell apart, `var(--foreground)` and `var(--muted-foreground)` for lines and text, `var(--card)` for the ground. They fit both light and dark. `src/theme.css` lists the others, such as `bg-info-soft` and `text-info-ink`. A scene that is dark in both, such as a night sky, takes fixed colors. Move things with `motion/react`, only to show a change in what the lesson teaches, and use `useReducedMotion` where the movement is not a plain transition.
 
-On a page 390 pixels wide a picture has about 310 pixels, and about 280 in a smaller question. Words in an SVG shrink with its `viewBox`, so stack wide pictures there instead of shrinking them.
+On a page 390 pixels wide a picture has about 310 pixels, and about 280 in a smaller question. Words in an SVG shrink with its `viewBox`, so stack wide pictures there instead of shrinking them. The bar of the lesson covers up to 90 pixels of the height. Keep a picture, its controls and what they change within 600 pixels, so the person sees them together without scrolling.
 
 A part of an SVG that is dragged needs two things. Use pointer events, and cancel `touchstart` with a listener that is not passive, because Chromium ignores `touch-action` inside an SVG and would scroll the page. `Handle` in `src/blocks/plot.tsx` does both. Add a slider or arrow keys for the keyboard.
 
