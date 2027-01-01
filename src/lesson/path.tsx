@@ -94,7 +94,9 @@ function useEntries(next: NextQuestion[]) {
       mark: before.length ? "later" : "ready",
       question: asked?.question ?? question,
       asked: asked !== undefined,
-      note: before.length ? label("after", { lessons: before.join(", ") }) : label("canFollow"),
+      note: before.length
+        ? label("after", { lessons: new Intl.ListFormat(data.language).format(before) })
+        : label("canFollow"),
       value: id,
     };
   };
