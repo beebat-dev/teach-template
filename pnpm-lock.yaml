@@ -45,8 +45,8 @@ importers:
         specifier: 6.0.1
         version: 6.0.1
       '@fontsource/maple-mono':
-        specifier: 6.0.3
-        version: 6.0.3
+        specifier: 6.0.2
+        version: 6.0.2
       '@micropython/micropython-webassembly-pyscript':
         specifier: 1.29.0-6
         version: 1.29.0-6
@@ -138,8 +138,8 @@ importers:
         specifier: 15.3.0
         version: 15.3.0
       motion:
-        specifier: 15.1.0
-        version: 15.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 15.0.4
+        version: 15.0.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       pinyin-pro:
         specifier: 3.29.5
         version: 3.29.5
@@ -489,8 +489,8 @@ packages:
   '@fontsource/lxgw-wenkai@6.0.1':
     resolution: {integrity: sha512-LGRwOFBxQmczbZ8Bfo2fIeuoXGg0QXPybSZWVJnz1mnyuVlX3ibYonlaplMEUE6xVAh4ErFndgDETeWBhzwaRw==}
 
-  '@fontsource/maple-mono@6.0.3':
-    resolution: {integrity: sha512-ZgjFj9PcZxCZfv2C6zMMQmaHHNWQkLb/F5m26s9667PaRLzmRuoPjYEEKokK0Xju0OEtK8r9y+pVDwPqeJ0NcA==}
+  '@fontsource/maple-mono@6.0.2':
+    resolution: {integrity: sha512-gcTRF6NLLtqEBDb0JMqMzJaQk7lyPF4Lg3OIUND2iVscAffOwAoKpu1wOBvMKOLXyj2eBVaP6ZKm3dBYUvRKEQ==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -1627,8 +1627,8 @@ packages:
     resolution: {integrity: sha512-Ah6t/7YCYjrPUFUFsOsRLMXAdnYM+aQwmojD2Ayb/Ezr82SwES0vuyQ8qZ3QO8n9j7W14VJuVZZet8U3bhSdQQ==}
     engines: {node: '>= 12'}
 
-  framer-motion@15.1.0:
-    resolution: {integrity: sha512-ciwcfC+ay/A7sgHUSGAlBszX4sR8GeNKT+hM02gLGsIt4CJQtebBUfYMfd9C6kz/L1fzUN90TLF4FTyK/DyMoA==}
+  framer-motion@15.0.4:
+    resolution: {integrity: sha512-jWAu43qqeiIbLh0YRaDYcxr7mLtMb5qRiSOO6ugS4glDviqewonuEekWcvcGNPgp4kJcO9we28LA2aTsrETSFA==}
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
       react-dom: ^18.0.0 || ^19.0.0
@@ -1826,14 +1826,14 @@ packages:
   micromark-util-types@2.0.3:
     resolution: {integrity: sha512-oxB2Ik03hI0gv+VNn9tnh1t1YEe9MDPptViAEgfdf3YQHsn0pzGTgCdlSCJXcwhqm8phaEuM7zeEu3QQzVBrPg==}
 
-  motion-dom@15.1.0:
-    resolution: {integrity: sha512-JQyul+6ZblWW8PtusolfCCuYaF6Aq/HudS/8MqSRML5Kb0rAFJ1EOogz1VXYzuQ1ElJF4C+G1YLHoCvjp1vFcA==}
+  motion-dom@15.0.4:
+    resolution: {integrity: sha512-X4ujvtQveCD7lxEyiYFHubbv1WNZ+2Pwx6Hw9f5ldkd4rCE73Leute/BpryruTXjYJJRWlBYhDD9If+jziFlZg==}
 
   motion-utils@15.0.4:
     resolution: {integrity: sha512-7yOerg8Y64CwhdN1Fke7QwLL2FUPDVWrLZuUKzMIqXet/+5fkV7fBi4w7mwpV1F9AwsMgc3cOfjrGncTV9D6vA==}
 
-  motion@15.1.0:
-    resolution: {integrity: sha512-XKVFDrDOKRy0mHsexOQnTHHH+803QkMudz2fx5n82ZBgDL9JC2ZabeWn4PIP6YJb4CfpIrDnfwQ6/C2Rj2v3Yg==}
+  motion@15.0.4:
+    resolution: {integrity: sha512-Kj0yA6tfkgPfTYcufHU3w+O5a1YYlvtVZkhCsMH2wIs/5Pe1xh8gKbmNFbqEPmWGOscX/btk1edrjbYAUbsr8w==}
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
       react-dom: ^18.0.0 || ^19.0.0
@@ -2623,7 +2623,7 @@ snapshots:
 
   '@fontsource/lxgw-wenkai@6.0.1': {}
 
-  '@fontsource/maple-mono@6.0.3': {}
+  '@fontsource/maple-mono@6.0.2': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -3535,9 +3535,9 @@ snapshots:
 
   fraction.js@5.2.1: {}
 
-  framer-motion@15.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  framer-motion@15.0.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
-      motion-dom: 15.1.0
+      motion-dom: 15.0.4
       motion-utils: 15.0.4
     optionalDependencies:
       react: 19.3.1
@@ -3714,15 +3714,15 @@ snapshots:
 
   micromark-util-types@2.0.3: {}
 
-  motion-dom@15.1.0:
+  motion-dom@15.0.4:
     dependencies:
       motion-utils: 15.0.4
 
   motion-utils@15.0.4: {}
 
-  motion@15.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  motion@15.0.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
-      framer-motion: 15.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      framer-motion: 15.0.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     optionalDependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)

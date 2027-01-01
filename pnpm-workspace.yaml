@@ -1,0 +1,2 @@
+# Newer pnpm refuses a locked version that is less than a day old, so none may get into the lockfile.
+minimumReleaseAge: 1440
