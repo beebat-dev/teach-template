@@ -1,7 +1,7 @@
 import type { Locator, Page } from "playwright";
 import { afterAll, beforeAll, expect, type ExpectStatic, test as base } from "vitest";
 import { equals } from "../src/blocks/equals.ts";
-import { serve, workshop } from "./pages.ts";
+import { reach, serve, workshop } from "./pages.ts";
 
 let shop: Awaited<ReturnType<typeof workshop>>;
 
@@ -44,13 +44,6 @@ const test = base.extend<{ open: Open }>({
     await visitor.close();
   },
 });
-
-/** Passes the guess, so that the part appears. */
-async function reach(page: Page) {
-  await page.getByRole("radio", { name: "Yes" }).click();
-  await page.getByRole("button", { name: "¤This is my guess" }).click();
-  await page.getByRole("button", { name: "I have tried it" }).waitFor();
-}
 
 const run = (page: Page) => page.getByRole("button", { name: "¤Run" }).click();
 test.for([
@@ -147,6 +140,7 @@ const LIBRARIES = [
   "sql",
   "python",
   "pinyin",
+  "full-screen",
 ] as const;
 
 test.for(LIBRARIES)("shows %s from disk and offline", async (name, { open }) => {

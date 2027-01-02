@@ -28,6 +28,9 @@ export function useLabel() {
 /** The id of the segment around a part. */
 export const SegmentContext = createContext("end");
 
+/** What the person is asked to do with the part, when it is what they try. */
+export const TaskContext = createContext<string | undefined>(undefined);
+
 export function useSegment() {
   const id = useContext(SegmentContext);
   const { progress, state } = useProgress();

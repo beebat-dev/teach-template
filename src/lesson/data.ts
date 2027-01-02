@@ -19,6 +19,7 @@ export type LessonFile = {
   stage?: string;
   lesson: string;
   language: string;
+  /** The build adds the template's own text, in Chinese or English, for a label that is missing. */
   labels: Record<string, string>;
   map: { made: string; stages?: Stage[]; lessons: (MapLesson & { state: State })[] };
 };

@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* For what a part does differently while `FullScreen` shows it in full screen. */
+@custom-variant full-screen (&:is([data-full-screen] *));
+
 @font-face {
   font-family: "Nunito Variable";
   font-weight: 200 1000;
