@@ -1,6 +1,6 @@
 # AGENTS.md
 
-A template that builds one lesson into one HTML file. The page opens from disk, without a server or a network.
+A template that builds one lesson into one HTML file. The page opens from disk, without a server or a network. Online videos need a network, and large files can be in a folder `assets` beside the page.
 
 - `build.ts` and `build/` build the page, `src/` is the page, `examples/` holds lessons to copy from.
 - Write lessons by [docs/writing-lessons.md](docs/writing-lessons.md), and update it when a part that lessons use changes.

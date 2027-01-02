@@ -92,7 +92,9 @@ export async function workshop() {
           contexts.push(context);
           context.setDefaultTimeout(4000);
           const page = await context.newPage();
-          page.on("pageerror", (error) => faults.push(error.message));
+          page.on("pageerror", ({ message }) => {
+            if (!expected?.test(message)) faults.push(message);
+          });
           page.on("console", (message) => {
             if (message.type() === "error" && !expected?.test(message.text()))
               faults.push(message.text());
@@ -125,13 +127,17 @@ export async function reach(page: Page) {
   await page.getByRole("button", { name: "I have tried it" }).waitFor();
 }
 
-/** Gives the page over HTTP, as the helper of the skill does, and hands over what it submits. */
+/** Gives the page and its files over HTTP, as the helper of the skill does, and hands over what it submits. */
 export async function serve(
   page: Page,
   file: string,
   address: string,
   onSubmit?: (body: unknown) => void,
 ) {
+  await page.route(`${address}assets/**`, (route) => {
+    const place = decodeURIComponent(route.request().url().slice(address.length));
+    return route.fulfill({ path: join(dirname(file), place) });
+  });
   await page.route(address, async (route) => {
     if (route.request().method() === "POST") onSubmit?.(route.request().postDataJSON());
     await route.fulfill({ contentType: "text/html", body: readFileSync(file, "utf8") });

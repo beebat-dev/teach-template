@@ -1,6 +1,6 @@
 # teach-template
 
-Builds an interactive lesson, written in React and TypeScript, into one HTML file that works offline.
+Builds an interactive lesson, written in React and TypeScript, into one HTML file that works offline. Online videos need a network, and large files can be in a folder `assets` beside it.
 
 ## Start
 

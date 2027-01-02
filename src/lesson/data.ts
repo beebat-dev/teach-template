@@ -20,8 +20,8 @@ export type LessonFile = {
   lesson: string;
   language: string;
   /**
-   * Writes videos, sounds and pictures of more than 1 MB to `assets/<lesson>/` beside the page.
-   * Without it they are in the page.
+   * Writes every video and sound, and each picture of more than 1 MB, to `assets/<lesson>/` beside
+   * the page. Without it they are in the page. teach sets it.
    */
   assets?: boolean;
   /** The build adds the template's own text, in Chinese or English, for a label that is missing. */

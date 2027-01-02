@@ -11,8 +11,10 @@ node build.ts --lesson <folder> --client <file> --out <file>
 
 An imported picture, sound or video gives its address, as in `import photo from "./photo.jpg"` and `<img src={photo} alt="..." />`. Use the address as it is, and never write one by hand.
 
-- With `"assets": true` in `lesson.json`, the build writes sounds, videos and pictures of more than 1 MB to `assets/<lesson>/` beside the file of `--out`. That folder has to stay beside the page. When the browser cannot load one of these files, the bar of the lesson names it.
+- With `"assets": true` in `lesson.json`, the build writes every video and sound, and each picture of more than 1 MB, to `assets/<lesson>/` beside the file of `--out`. That folder has to stay beside the page. When the browser cannot load one of these files, the bar of the lesson names it.
 - Without it, every file goes into the page.
+- teach writes `lesson.json` itself, with this field when it keeps files beside the page. Change nothing for it.
+- Code cannot read a file beside the page when the lesson is opened from disk. See [Parts that read files](#parts-that-read-files).
 
 `--client` is the module that submits and copies the result. `src/env.d.ts` describes it, and `test/client.ts` is enough to try a lesson. The build checks the types first and names what does not fit.
 
@@ -133,7 +135,8 @@ Each has a short example in `examples/libraries/`, named in the last column. The
 | Three dimensions                             | `Scene` from `@/blocks/scene.tsx` with React Three Fiber and drei                               | `three-d`                       |
 | Something that happens over time             | `Player` from `@/blocks/player.tsx`                                                             | `physics`                       |
 | Excerpt of a video                           | `Video` from `@/blocks/video.tsx`                                                               | `video`                         |
-| A video, a game or slides in full screen     | `FullScreen` from `@/blocks/full-screen.tsx`                                                    | `full-screen`                   |
+| Part whose code reads an imported file       | `ReadsFiles` from `@/blocks/reads-files.tsx`                                                    |                                 |
+| A game or slides in full screen              | `FullScreen` from `@/blocks/full-screen.tsx`                                                    | `full-screen`                   |
 | Physics in two dimensions                    | `record` from `@/blocks/physics.ts` with `planck`                                               | `physics`                       |
 | Geometry and graphs of functions             | `Geometry` from `@/blocks/geometry.tsx`                                                         | `geometry`                      |
 | Check a typed formula                        | `equals` from `@/blocks/equals.ts`                                                              | `formula`                       |
@@ -171,9 +174,9 @@ import clip from "./pendulum.mp4";
 - The video starts at `from` and stops once at `to`.
 - `captions` is a WebVTT file with the times of the whole video. Leave it out when nobody speaks.
 - `url` and `license` are for a file that you downloaded.
-- Put `"assets": true` into `lesson.json`, so that the video does not go into the page.
+- Where the file goes is settled by `assets` in `lesson.json`, as said at the top.
 
-An online video needs its id. For one with several parts on Bilibili, `part` is the number of the part.
+Use an online video only after the user said yes to it or asked for one. It needs its id. For one with several parts on Bilibili, `part` is the number of the part.
 
 ```tsx
 <Video title="A pendulum in slow motion" author="Ada Example" youtube="aqz-KE-bpKQ" captions="en" from={75} to={105} />
@@ -186,6 +189,22 @@ An online video needs its id. For one with several parts on Bilibili, `part` is 
 - YouTube stops once at `to`. Bilibili goes on, so the page says up to which time to watch.
 - From disk YouTube does not play. There the page shows only the link.
 - The lesson has to make sense without an online video.
+
+## Parts that read files
+
+`<img>`, `<audio>`, `<video>` and `Video` show an imported file everywhere. Code that reads one is different: a picture on a mesh, the pixels of a canvas, `fetch` or a sound that it decodes. Put such a part into `ReadsFiles` and name its files.
+
+```tsx
+import { ReadsFiles } from "@/blocks/reads-files.tsx";
+import earth from "./earth.jpg";
+
+<ReadsFiles files={[earth]}>
+  <Globe picture={earth} />
+</ReadsFiles>;
+```
+
+- It works when teach opens the lesson. From disk a note takes its place if a file is beside the page, and the rest of the lesson works.
+- Use it only for what needs it. Keep a picture on a mesh at 1 MB or less when that is enough, because it then stays in the page and works everywhere.
 
 ## Full screen
 

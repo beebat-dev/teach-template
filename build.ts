@@ -14,8 +14,9 @@ import { completeLabels } from "./src/lesson/labels.ts";
 const HELP = `Usage:
   node build.ts --lesson <folder> --client <file> --out <file>
 
-Builds the lesson in <folder> into one HTML file that works offline. With "assets": true in
-lesson.json, large files are written to assets/<lesson>/ beside it.
+Builds the lesson in <folder> into one HTML file that works offline, except for its online videos.
+With "assets": true in lesson.json, every video and sound, and each picture of more than 1 MB, is
+written to assets/<lesson>/ beside it.
 
 Options:
   --lesson  A folder inside this repository that holds lesson.tsx and lesson.json.
@@ -75,7 +76,7 @@ async function main(values: Options) {
   mkdirSync(join(root, ".build"), { recursive: true });
   const work = mkdtempSync(join(root, ".build", "page-"));
   const assets = `assets/${data.lesson}`;
-  const beside = new Map<string, Buffer>();
+  const beside = new Map<string, string>();
   try {
     writeFileSync(join(work, "lesson.json"), JSON.stringify({ ...data, labels }));
     writeFileSync(
@@ -116,9 +117,7 @@ async function main(values: Options) {
               ? `${code}\n@source ${JSON.stringify(folder)};`
               : undefined,
         },
-        ...(data.assets
-          ? [filesBeside(assets, (name, content) => void beside.set(name, content))]
-          : []),
+        ...(data.assets ? [filesBeside(assets, (name, path) => void beside.set(name, path))] : []),
         ...pagePlugins(),
         react(),
         tailwindcss(),
@@ -137,7 +136,7 @@ async function main(values: Options) {
     const out = resolve(values.out);
     mkdirSync(dirname(out), { recursive: true });
     if (beside.size) mkdirSync(join(dirname(out), assets), { recursive: true });
-    for (const [name, content] of beside) writeFileSync(join(dirname(out), assets, name), content);
+    for (const [name, path] of beside) copyFileSync(path, join(dirname(out), assets, name));
     copyFileSync(join(work, "out", "index.html"), out);
     console.log(out);
   } finally {

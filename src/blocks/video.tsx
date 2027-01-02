@@ -38,8 +38,12 @@ type OnlineVideo = Excerpt &
       }
   );
 
-const clock = (seconds: number) =>
-  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+/** As the sites write a time: 1:05, and 1:02:05 from an hour on. */
+function clock(time: number): string {
+  const [hours, minutes, seconds] = [time / 3600, (time / 60) % 60, time % 60].map(Math.floor);
+  const two = (part = 0) => String(part).padStart(2, "0");
+  return hours ? `${hours}:${two(minutes)}:${two(seconds)}` : `${minutes}:${two(seconds)}`;
+}
 
 const FRAME = "aspect-video w-full rounded-2xl full-screen:min-h-0 full-screen:flex-1";
 const SCREEN = `${FRAME} bg-black outline-none focus-visible:ring-3 focus-visible:ring-ring full-screen:aspect-auto full-screen:rounded-none`;
