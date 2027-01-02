@@ -12,11 +12,12 @@ type Slide = {
 type SlidesProps = {
   /** Names the slides. Two sets in one segment need different labels. */
   label: string;
-  /** Three to six. */
   slides: [Slide, Slide, Slide, Slide?, Slide?, Slide?];
 };
 
-const TAKES_ARROWS = "input, textarea, select, [contenteditable], [role=slider]";
+/** A chart of Recharts is an application, and it does not prevent the default of its keys. */
+const TAKES_ARROWS =
+  "input, textarea, select, [contenteditable], [role=slider], [role=application]";
 
 /**
  * The stages of an explanation, one at a time. A picture that is the same component on the next
@@ -24,9 +25,11 @@ const TAKES_ARROWS = "input, textarea, select, [contenteditable], [role=slider]"
  */
 export function Slides({ label, slides }: SlidesProps) {
   const text = useLabel();
-  const [at, setAt] = useKept(label, 0);
-  const slide = slides[at]!;
+  const [kept, setAt] = useKept(label, 0);
   const last = slides.length - 1;
+  // The set can have fewer slides than when the position was kept.
+  const at = Math.min(kept, last);
+  const slide = slides[at]!;
   const turn = (step: number) => setAt(Math.min(last, Math.max(0, at + step)));
 
   const onKeyDown = (event: KeyboardEvent) => {

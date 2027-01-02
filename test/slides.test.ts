@@ -3,24 +3,63 @@ import { afterAll, beforeAll, expect, test as base } from "vitest";
 import { reach, workshop } from "./pages.ts";
 
 let shop: Awaited<ReturnType<typeof workshop>>;
-let file: string;
+let files: { lock: string; blocks: string };
+
+/** Pictures that use the arrow keys, each in its own way, and a set that can get shorter. */
+const BLOCKS = `import { useState } from "react";
+import { Bar, BarChart } from "recharts";
+import { Slides } from "@/blocks/slides.tsx";
+import { ChartContainer } from "@/ui/chart.tsx";
+import { page } from "../../../examples/libraries/page.tsx";
+
+const chart = (
+  <ChartContainer config={{}} className="h-64 w-full">
+    <BarChart accessibilityLayer data={[{ locks: 1 }, { locks: 2 }]}>
+      <Bar dataKey="locks" isAnimationActive={false} />
+    </BarChart>
+  </ChartContainer>
+);
+const field = { picture: <input aria-label="Boats" />, text: <p>A field</p> };
+const figure = { picture: chart, text: <p>A chart</p> };
+const crank = <button onKeyDown={(event) => event.preventDefault()}>Crank</button>;
+const gate = { picture: crank, text: <p>A gate</p> };
+
+function Sets() {
+  const [short, setShort] = useState(false);
+  return (
+    <>
+      <button onClick={() => setShort(true)}>Fewer slides</button>
+      <Slides
+        label="How a lock lifts a boat"
+        slides={short ? [field, figure, gate] : [field, figure, gate, field, figure]}
+      />
+    </>
+  );
+}
+
+export default page("Blocks", <Sets />, "explanation");
+`;
 
 beforeAll(async () => {
   shop = await workshop();
-  file = await shop.library("slides");
+  const [lock, blocks] = await Promise.all([
+    shop.library("slides"),
+    shop.written("blocks", BLOCKS),
+  ]);
+  files = { lock, blocks };
 });
 
 afterAll(() => shop?.close());
 
-type Open = (options?: BrowserContextOptions) => Promise<Page>;
+type Open = (options?: BrowserContextOptions, name?: keyof typeof files) => Promise<Page>;
 
-/** Opens the example and goes on to the explanation, which holds the slides. */
+/** Opens a lesson and goes on to the explanation, which holds the slides. */
 const test = base.extend<{ openSlides: Open }>({
   // oxlint-disable-next-line no-empty-pattern -- Vitest reads the needed fixtures from the pattern.
   openSlides: async ({}, provide) => {
     const visitor = shop.visitor();
-    await provide(async (options) => {
-      const page = await visitor.open(file, options);
+    await provide(async (options, name = "lock") => {
+      const page = await visitor.open(files[name], options);
       await reach(page);
       await page.getByRole("button", { name: "I have tried it" }).click();
       await page.getByRole("button", { name: "¤Show me why" }).click();
@@ -82,6 +121,8 @@ test("turns the slides with the arrow keys only inside them (B103)", async ({ op
   await at(page, "1 / 5");
 
   await next(page).focus();
+  await page.keyboard.press("ArrowLeft");
+  await at(page, "1 / 5");
   for (const position of ["2 / 5", "3 / 5", "4 / 5", "5 / 5"]) {
     await page.keyboard.press("ArrowRight");
     await at(page, position);
@@ -94,11 +135,31 @@ test("turns the slides with the arrow keys only inside them (B103)", async ({ op
   await at(page, "4 / 5");
   await page.keyboard.press("ArrowRight");
   await at(page, "5 / 5");
+});
 
-  await slides(page).getByRole("slider", { name: "Locks" }).focus();
-  await page.keyboard.press("ArrowLeft");
-  await slides(page).getByRole("img", { name: "A hill, locks: 2" }).waitFor();
-  await at(page, "5 / 5");
+test("leaves the arrow keys to a picture that uses them (B103)", async ({ openSlides }) => {
+  const page = await openSlides({}, "blocks");
+  const pictures = [
+    slides(page).getByRole("textbox", { name: "Boats" }),
+    slides(page).getByRole("application"),
+    slides(page).getByRole("button", { name: "Crank" }),
+  ];
+  for (const [index, picture] of pictures.entries()) {
+    await picture.focus();
+    await page.keyboard.press("ArrowRight");
+    await at(page, `${index + 1} / 5`);
+    await next(page).click();
+  }
+});
+
+test("shows the last slide when the set got shorter", async ({ openSlides }) => {
+  const page = await openSlides({}, "blocks");
+  for (const position of ["2 / 5", "3 / 5", "4 / 5", "5 / 5"]) {
+    await next(page).click();
+    await at(page, position);
+  }
+  await page.getByRole("button", { name: "Fewer slides" }).click();
+  await at(page, "3 / 3");
 });
 
 test("changes the same picture in place and replaces another one (B104)", async ({
@@ -154,7 +215,7 @@ test("lets the person go on from the first slide (B108)", async ({ openSlides })
 
 const enter = (page: Page) =>
   page.getByRole("button", { name: "Full screen", exact: true }).click();
-const leave = (page: Page) => page.getByRole("button", { name: "Leave full screen" }).click();
+const leave = (page: Page) => page.getByRole("button", { name: "Leave full screen" });
 
 test("keeps the slide in full screen and after the page was closed (B105)", async ({
   openSlides,
@@ -165,7 +226,7 @@ test("keeps the slide in full screen and after the page was closed (B105)", asyn
   await enter(page);
   await at(page, "2 / 5");
   await next(page).click();
-  await leave(page);
+  await leave(page).click();
   await at(page, "3 / 5");
 
   await page.reload();
@@ -189,7 +250,7 @@ test.for([
         }));
     const small = await drawing();
     await enter(page);
-    const out = (await page.getByRole("button", { name: "Leave full screen" }).boundingBox())!;
+    const out = (await leave(page).boundingBox())!;
     const large = await drawing();
     expect(large.boat).toBeGreaterThan(small.boat);
     const sentence = (await slides(page).getByText("The canal goes on").boundingBox())!;
