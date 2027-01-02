@@ -15,12 +15,9 @@
 }
 
 @theme inline {
-  --font-sans:
-    "Nunito Variable", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC",
-    system-ui, sans-serif;
+  --font-sans: "Nunito Variable", system-ui, sans-serif;
   --font-kai: "Lesson Kai", "STKaiti", "KaiTi", serif;
-  --font-mono:
-    "Maple Mono", ui-monospace, Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace;
+  --font-mono: "Maple Mono", ui-monospace, Menlo, Consolas, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

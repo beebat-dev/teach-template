@@ -33,7 +33,7 @@ export default (
   >
     <Segment
       id="cut"
-      title="The one point of this segment"
+      title="What this segment is about, without the answer to the guess"
       minutes={5}
       guess={{ ask: "How many?", options: ["Two", "Three"], right: "Two" }}
       attempt={{ do: <Halving />, todo: "Cut it once" }}
