@@ -19,6 +19,11 @@ export type LessonFile = {
   stage?: string;
   lesson: string;
   language: string;
+  /**
+   * Writes videos, sounds and pictures of more than 1 MB to `assets/<lesson>/` beside the page.
+   * Without it they are in the page.
+   */
+  assets?: boolean;
   /** The build adds the template's own text, in Chinese or English, for a label that is missing. */
   labels: Record<string, string>;
   map: { made: string; stages?: Stage[]; lessons: (MapLesson & { state: State })[] };

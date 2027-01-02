@@ -2,6 +2,8 @@
 const ENGLISH = {
   progress: "Progress",
   position: "Part {n} of {total}",
+  missingFiles:
+    "Could not load {files}. Keep the folder “assets” beside this page. The rest of the lesson works.",
   back: "Back",
   tooEasy: "Too easy, skip this part",
   nextSegment: "Next part",
@@ -94,6 +96,7 @@ export type Label = keyof typeof ENGLISH;
 const CHINESE: Record<Label, string> = {
   progress: "本课进度",
   position: "第 {n} 段，共 {total} 段",
+  missingFiles: "打不开 {files}。请把 assets 文件夹和这个网页放在一起。课的其余部分照常能用。",
   back: "上一段",
   tooEasy: "太简单，跳过这一段",
   nextSegment: "下一段",

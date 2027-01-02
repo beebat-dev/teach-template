@@ -1,5 +1,6 @@
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { basename, extname, join } from "node:path";
 import { build, type Plugin as EsbuildPlugin } from "esbuild";
 import subsetFont from "subset-font";
 import type { Plugin } from "vite";
@@ -126,5 +127,33 @@ const katexFonts: Plugin = {
       ? code.replaceAll(/,\s*url\([^)]*\.(?:woff|ttf)\)\s*format\("[^"]*"\)/g, "")
       : null,
 };
+
+const MEDIA = /\.(?:mp4|webm|mov|mp3|wav|m4a|ogg|flac|aac|opus)$/i;
+const PICTURES = /\.(?:png|jpe?g|gif|webp|avif|svg)$/i;
+const LARGE_PICTURE = 1_000_000;
+
+/**
+ * Keeps videos, sounds and large pictures out of the page. The page gets their address in
+ * `folder`, and `add` gets the file under the name that it has there.
+ */
+export const filesBeside = (
+  folder: string,
+  add: (name: string, content: Buffer) => void,
+): Plugin => ({
+  name: "lesson-files",
+  enforce: "pre",
+  async load(id) {
+    if (!MEDIA.test(id) && !PICTURES.test(id)) return null;
+    const content = await readFile(id);
+    if (!MEDIA.test(id) && content.length <= LARGE_PICTURE) return null;
+    const type = extname(id);
+    // The hash keeps files of one name apart and tells teach which files are its own.
+    const hash = createHash("sha256").update(content).digest("hex").slice(0, 16);
+    const name = `${basename(id, type)}-${hash}${type}`;
+    add(name, content);
+    const address = [...folder.split("/"), name].map(encodeURIComponent).join("/");
+    return `export default ${JSON.stringify(address)}`;
+  },
+});
 
 export const pagePlugins = () => [workers, ...kai(), katexFonts];

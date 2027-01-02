@@ -2,12 +2,17 @@
 
 A lesson is a folder inside this repository with two files:
 
-- `lesson.tsx` is what you write. It can import pictures and other parts from files beside it.
+- `lesson.tsx` is what you write. It can import pictures, sounds, videos and other parts from files beside it.
 - `lesson.json` holds the subject, the map of its lessons, the language and the labels of the page. `LessonFile` in `src/lesson/data.ts` describes it. A label that is missing gets the text of the template, in Chinese for a Chinese lesson and in English for any other.
 
 ```
 node build.ts --lesson <folder> --client <file> --out <file>
 ```
+
+An imported picture, sound or video gives its address, as in `import photo from "./photo.jpg"` and `<img src={photo} alt="..." />`. Use the address as it is, and never write one by hand.
+
+- With `"assets": true` in `lesson.json`, the build writes sounds, videos and pictures of more than 1 MB to `assets/<lesson>/` beside the file of `--out`. That folder has to stay beside the page. When the browser cannot load one of these files, the bar of the lesson names it.
+- Without it, every file goes into the page.
 
 `--client` is the module that submits and copies the result. `src/env.d.ts` describes it, and `test/client.ts` is enough to try a lesson. The build checks the types first and names what does not fit.
 

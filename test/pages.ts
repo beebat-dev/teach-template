@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import {
@@ -32,7 +32,8 @@ export async function workshop() {
   /** Builds a folder that holds a lesson. Four builds run at the same time at most. */
   const build = (folder: string, name: string) => {
     const started = async () => {
-      const file = join(out, `${name}.html`);
+      // A folder of its own, because files can be beside the page.
+      const file = join(out, name, `${name}.html`);
       const options = ["--lesson", folder, "--client", "test/client.ts", "--out", file];
       await run(process.execPath, ["build.ts", ...options], { cwd: root });
       return file;
@@ -56,19 +57,33 @@ export async function workshop() {
         `export { default } from "../../../examples/libraries/${name}.tsx";\n`,
       );
     },
-    /** A lesson from its source, in a folder that git ignores. `change` replaces fields of lesson.json. */
-    written(name: string, source: string, change: Partial<LessonFile> = {}) {
+    /**
+     * A lesson from its source, in a folder that git ignores. `change` replaces fields of
+     * lesson.json, and `files` holds other files of the lesson by their path in that folder.
+     */
+    written(
+      name: string,
+      source: string,
+      change: Partial<LessonFile> = {},
+      files: Record<string, string | Buffer> = {},
+    ) {
       if (!built.has(name)) {
         const folder = join(sources, name);
         mkdirSync(folder);
         writeFileSync(join(folder, "lesson.json"), JSON.stringify({ ...FIXTURE, ...change }));
-        writeFileSync(join(folder, "lesson.tsx"), source);
+        for (const [path, content] of Object.entries({ ...files, "lesson.tsx": source })) {
+          mkdirSync(dirname(join(folder, path)), { recursive: true });
+          writeFileSync(join(folder, path), content);
+        }
         built.set(name, build(folder, name));
       }
       return built.get(name)!;
     },
-    /** Opens pages for one test. `close` fails when one of them reported an error or asked for a file. */
-    visitor() {
+    /**
+     * Opens pages for one test. `close` fails when one of them reported an error that is not
+     * `expected`, or asked another site for something.
+     */
+    visitor(expected?: RegExp) {
       const contexts: BrowserContext[] = [];
       const faults: string[] = [];
       return {
@@ -79,7 +94,8 @@ export async function workshop() {
           const page = await context.newPage();
           page.on("pageerror", (error) => faults.push(error.message));
           page.on("console", (message) => {
-            if (message.type() === "error") faults.push(message.text());
+            if (message.type() === "error" && !expected?.test(message.text()))
+              faults.push(message.text());
           });
           page.on("request", (request) => {
             if (/^https?:\/\/(?!127\.0\.0\.1\/)/.test(request.url())) faults.push(request.url());
