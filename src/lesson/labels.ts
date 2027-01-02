@@ -84,6 +84,8 @@ const ENGLISH = {
   copyRefused: "The browser did not allow copying. Select the text below and copy it yourself.",
   result: "Result",
   sources: "Sources",
+  fullScreen: "Full screen",
+  leaveFullScreen: "Leave full screen",
 };
 
 export type Label = keyof typeof ENGLISH;
@@ -171,6 +173,8 @@ const CHINESE: Record<Label, string> = {
   copyRefused: "浏览器不让复制。请选中下面的文字，自己复制。",
   result: "结果",
   sources: "来源",
+  fullScreen: "全屏",
+  leaveFullScreen: "退出全屏",
 };
 
 /**
