@@ -77,8 +77,9 @@ export class GameEngine {
       suppressMinimumBrowserFeatureDetection: true,
     });
     this.#clock = this.#engine.debug.useTestClock();
-    // A zoom makes the engine give the canvas the size of the scene again.
-    this.#engine.screen.events.on("pixelratio", () => this.fit(...this.#room));
+    // After a zoom or a change of the window, the engine clears the canvas and gives it the size of the scene.
+    for (const event of ["pixelratio", "resize"] as const)
+      this.#engine.screen.events.on(event, () => this.fit(...this.#room));
   }
 
   get = () => this.#state;

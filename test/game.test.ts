@@ -340,6 +340,17 @@ test("keeps its picture when the browser is zoomed", async ({ open }) => {
   expect(drawn.equals(await picture.screenshot())).toBe(true);
 });
 
+test("keeps its picture when the window gets another size", async ({ open }) => {
+  const page = await open();
+  const picture = page.locator("canvas");
+  const drawn = await picture.screenshot();
+  const box = await picture.boundingBox();
+  await page.setViewportSize({ width: 1100, height: 720 });
+  await page.clock.runFor(100);
+  expect(await picture.boundingBox()).toMatchObject({ width: box!.width, height: box!.height });
+  expect(drawn.equals(await picture.screenshot())).toBe(true);
+});
+
 test("has a switch to step by step only when the lesson asks for it (B97)", async ({ open }) => {
   const asked = await open();
   await asked.getByRole("button", { name: "Step by step" }).waitFor();
