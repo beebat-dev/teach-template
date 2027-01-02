@@ -1,6 +1,7 @@
 import { type ComponentRef, type KeyboardEvent, type ReactNode, useRef } from "react";
 import { OrbitControls } from "@react-three/drei/core/OrbitControls";
 import { Canvas } from "@react-three/fiber";
+import { Fallback } from "@/blocks/reads-files.tsx";
 import { useLabel } from "@/lesson/context.tsx";
 
 type SceneProps = {
@@ -14,8 +15,17 @@ type SceneProps = {
 const TURN = Math.PI / 24;
 const FROM_ABOVE: NonNullable<SceneProps["camera"]> = [4, 3, 5];
 
-/** Something in three dimensions that the person turns, by dragging or with the arrow keys. */
-export function Scene({ label, camera = FROM_ABOVE, children }: SceneProps) {
+/**
+ * Something in three dimensions that the person turns, by dragging or with the arrow keys. Put it
+ * into `ReadsFiles` when a mesh has a picture on it.
+ */
+export const Scene = (props: SceneProps) => (
+  <Fallback>
+    <Turning {...props} />
+  </Fallback>
+);
+
+function Turning({ label, camera = FROM_ABOVE, children }: SceneProps) {
   const text = useLabel();
   const orbit = useRef<ComponentRef<typeof OrbitControls>>(null);
   const onKeyDown = (event: KeyboardEvent) => {

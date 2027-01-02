@@ -2,12 +2,19 @@
 
 A lesson is a folder inside this repository with two files:
 
-- `lesson.tsx` is what you write. It can import pictures and other parts from files beside it.
+- `lesson.tsx` is what you write. It can import pictures, sounds, videos and other parts from files beside it.
 - `lesson.json` holds the subject, the map of its lessons, the language and the labels of the page. `LessonFile` in `src/lesson/data.ts` describes it. A label that is missing gets the text of the template, in Chinese for a Chinese lesson and in English for any other.
 
 ```
 node build.ts --lesson <folder> --client <file> --out <file>
 ```
+
+An imported picture, sound or video gives its address, as in `import photo from "./photo.jpg"` and `<img src={photo} alt="..." />`. Use the address as it is, and never write one by hand.
+
+- With `"assets": true` in `lesson.json`, the build writes every video and sound, and each picture of more than 1 MB, to `assets/<lesson>/` beside the file of `--out`. That folder has to stay beside the page. When the browser cannot load one of these files, the bar of the lesson names it.
+- Without it, every file goes into the page.
+- teach writes `lesson.json` itself, with this field when it keeps files beside the page. Change nothing for it.
+- Code cannot read a file beside the page when the lesson is opened from disk. See [Parts that read files](#parts-that-read-files).
 
 `--client` is the module that submits and copies the result. `src/env.d.ts` describes it, and `test/client.ts` is enough to try a lesson. The build checks the types first and names what does not fit.
 
@@ -127,7 +134,8 @@ Each has a short example in `examples/libraries/`, named in the last column. The
 | Table to sort                                | `DataTable` from `@/blocks/data-table.tsx`                                                      | `table`                         |
 | Three dimensions                             | `Scene` from `@/blocks/scene.tsx` with React Three Fiber and drei                               | `three-d`                       |
 | Something that happens over time             | `Player` from `@/blocks/player.tsx`                                                             | `physics`                       |
-| A video in full screen                       | `FullScreen` from `@/blocks/full-screen.tsx`                                                    | `full-screen`                   |
+| Excerpt of a video                           | `Video` from `@/blocks/video.tsx`                                                               | `video`                         |
+| Part whose code reads an imported file       | `ReadsFiles` from `@/blocks/reads-files.tsx`                                                    |                                 |
 | Physics in two dimensions                    | `record` from `@/blocks/physics.ts` with `planck`                                               | `physics`                       |
 | Small game in two dimensions                 | `Game` from `@/blocks/game.tsx` with `excalibur`                                                | `game`                          |
 | Geometry and graphs of functions             | `Geometry` from `@/blocks/geometry.tsx`                                                         | `geometry`                      |
@@ -154,23 +162,70 @@ Keep Chinese quotation marks outside the tag `kai`, because its font has none.
 
 `examples/database-index/` is a whole lesson.
 
-## Full screen
+## Videos
 
-Put a video into `FullScreen`, and nothing else. `Slides` and `Game` bring their own. Charts, maps and 3D scenes get no button for full screen, so that a lesson does not fill up with buttons.
+`Video` plays an excerpt, from `from` to `to` in seconds of the whole video. It comes from a file, YouTube or Bilibili. Put it into an explanation or a deeper step, never into a try.
 
 ```tsx
-<FullScreen label="Catch the dot">
-  <div className="h-80 full-screen:h-full">...</div>
-</FullScreen>
+import captions from "./pendulum.vtt";
+import clip from "./pendulum.mp4";
+
+<Video
+  title="A pendulum in slow motion"
+  author="Ada Example"
+  url="https://example.com/pendulum"
+  license="CC BY 4.0"
+  from={75}
+  to={105}
+  file={clip}
+  captions={captions}
+/>;
 ```
 
-- `label` names the part for a screen reader.
+- The video starts at `from` and stops once at `to`.
+- `captions` is a WebVTT file with the times of the whole video. Leave it out when nobody speaks.
+- `url` and `license` are for a file that you downloaded.
+- Where the file goes is settled by `assets` in `lesson.json`, as said at the top.
+
+Use an online video only after the user said yes to it or asked for one. It needs its id. For one with several parts on Bilibili, `part` is the number of the part.
+
+```tsx
+<Video title="A pendulum in slow motion" author="Ada Example" youtube="aqz-KE-bpKQ" captions="en" from={75} to={105} />
+
+<Video title="慢动作的单摆" author="小明" bilibili="BV1gi4y1V7Xx" part={2} from={75} to={105} />
+```
+
+- Before the person plays it, the page asks nothing of the site and says that the video needs a network. Without one it offers to try again. A link to the original is always there.
+- `captions` is the language of the captions to show on YouTube, such as `en`.
+- YouTube stops once at `to`. Bilibili goes on, so the page says up to which time to watch.
+- From disk YouTube does not play. There the page shows only the link.
+- The lesson has to make sense without an online video.
+
+## Parts that read files
+
+`<img>`, `<audio>`, `<video>` and `Video` show an imported file everywhere. Code that reads one is different: a picture on a mesh, the pixels of a canvas, `fetch` or a sound that it decodes. Put such a part into `ReadsFiles` and name its files.
+
+```tsx
+import { ReadsFiles } from "@/blocks/reads-files.tsx";
+import earth from "./earth.jpg";
+
+<ReadsFiles files={[earth]}>
+  <Globe picture={earth} />
+</ReadsFiles>;
+```
+
+- It works when teach opens the lesson. From disk a note takes its place if a file is beside the page, and the rest of the lesson works.
+- Use it only for what needs it. Keep a picture on a mesh at 1 MB or less when that is enough, because it then stays in the page and works everywhere.
+
+## Full screen
+
+`Video`, `Slides` and `Game` are in a `FullScreen` already, so put nothing into one yourself. Charts, maps and 3D scenes get no button for full screen, so that a lesson does not fill up with buttons.
+
 - In a try, the part shows `todo` at the top in full screen, and a button back to the lesson after `finish()`. Pass nothing for this.
 - The content goes on as it was when the size changes. It only gets another size. Classes that start with `full-screen:` apply in full screen. Something drawn by pixels, such as a canvas, measures itself with a `ResizeObserver`.
 - The browser handles Escape. Use any other key.
 - Outside a try, the button to leave lies over the top right corner of the content. Put nothing there that the person needs.
 - A `Dialog` does not show in full screen, because it is not inside the part.
-- Do not put one `FullScreen` into another.
 
 ## Games
 

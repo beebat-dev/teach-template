@@ -2,6 +2,9 @@
 const ENGLISH = {
   progress: "Progress",
   position: "Part {n} of {total}",
+  missingFiles:
+    "Could not load {files}. Open the file of this lesson itself, with the folder “assets” beside it. The rest of the lesson works.",
+  needsTeach: "Could not load this part. Ask teach to open this lesson.",
   back: "Back",
   tooEasy: "Too easy, skip this part",
   nextSegment: "Next part",
@@ -41,6 +44,12 @@ const ENGLISH = {
   play: "Play",
   pause: "Pause",
   moment: "Moment",
+  needsNetwork: "This video plays from {site} and needs a network.",
+  unreachableSite:
+    "{site} cannot be reached. Check the network. The rest of the lesson works without it.",
+  tryAgain: "Try again",
+  openOriginal: "Open on {site}",
+  watchUntil: "Watch up to {time}",
   previousStep: "Previous step",
   nextStep: "Next step",
   moveHelp: "Drag it, or select it with Tab and use the arrow keys",
@@ -103,6 +112,9 @@ export type Label = keyof typeof ENGLISH;
 const CHINESE: Record<Label, string> = {
   progress: "本课进度",
   position: "第 {n} 段，共 {total} 段",
+  missingFiles:
+    "打不开 {files}。请直接打开这节课的文件，并把 assets 文件夹放在它旁边。课的其余部分照常能用。",
+  needsTeach: "这一部分打不开。请让 teach 打开这节课。",
   back: "上一段",
   tooEasy: "太简单，跳过这一段",
   nextSegment: "下一段",
@@ -142,6 +154,11 @@ const CHINESE: Record<Label, string> = {
   play: "播放",
   pause: "暂停",
   moment: "时刻",
+  needsNetwork: "这段视频在 {site} 上，需要联网才能播放。",
+  unreachableSite: "连不上 {site}，请检查网络。课的其余部分照常能用。",
+  tryAgain: "再试一次",
+  openOriginal: "在 {site} 打开",
+  watchUntil: "看到 {time} 就可以了",
   previousStep: "上一步",
   nextStep: "下一步",
   moveHelp: "可以拖动，也可以用 Tab 选中后按方向键",
