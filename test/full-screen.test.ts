@@ -29,6 +29,17 @@ function Counter() {
 export default page("Lasting", <FullScreen label="Lasting"><Counter /></FullScreen>);
 `;
 
+const IN_THE_SANDBOX = `import { cloneElement } from "react";
+import { FullScreen } from "@/blocks/full-screen.tsx";
+import lesson from "../../../examples/libraries/full-screen.tsx";
+
+export default cloneElement(lesson, {
+  sandbox: <FullScreen label="Free play"><p>Play with it</p></FullScreen>,
+});
+`;
+
+const WRITTEN: Record<string, string> = { lasting: LASTING, sandbox: IN_THE_SANDBOX };
+
 /** What the part fills. In the window the browser has no full screen, as on an iPhone. */
 type Filled = "screen" | "window";
 type Show = (name: string, filled: Filled, width?: number) => Promise<Page>;
@@ -39,7 +50,8 @@ const test = base.extend<{ show: Show }>({
   show: async ({}, provide) => {
     const visitor = shop.visitor();
     await provide(async (name, filled, width = 1000) => {
-      const file = await (name === "lasting" ? shop.written(name, LASTING) : shop.library(name));
+      const source = WRITTEN[name];
+      const file = await (source ? shop.written(name, source) : shop.library(name));
       const page = await visitor.open(file, { viewport: { width, height: 720 } });
       if (filled === "window") {
         await page.addInitScript(() =>
@@ -102,20 +114,22 @@ test.for(["screen", "window"] as const)(
     const player = page.frameLocator("iframe").getByRole("button");
     await counter.click();
     await player.click();
-    const height = async () => (await counter.locator("..").boundingBox())!.height;
-    expect(await height()).toBe(240);
+    const box = async () => (await counter.locator("..").boundingBox())!;
+    expect((await box()).height).toBe(240);
 
     await enter(page).click();
     await leave(page).waitFor();
     expect(await counter.textContent()).toBe("Counted 1");
     expect(await player.textContent()).toBe("1");
-    expect(await height()).toBe(720);
+    const { y, height } = await box();
+    expect(height).toBeGreaterThan(600);
+    expect(y + height).toBe(720);
 
     await leave(page).click();
     await enter(page).waitFor();
     expect(await counter.textContent()).toBe("Counted 1");
     expect(await player.textContent()).toBe("1");
-    expect(await height()).toBe(240);
+    expect((await box()).height).toBe(240);
   },
 );
 
@@ -143,3 +157,34 @@ test.for([
     expect(await place()).toBe(before);
   },
 );
+
+test("shows the task and then the way back, and does not leave by itself (B78)", async ({
+  show,
+  expect,
+}) => {
+  const page = await show("full-screen", "screen");
+  const catching = part(page, "Catch the dot");
+  const back = page.getByRole("button", { name: "Back to the lesson" });
+  expect(await catching.getByText("Try the part first").count()).toBe(0);
+  await enter(page).click();
+  await catching.getByText("Try the part first").waitFor();
+  expect(await back.count()).toBe(0);
+
+  for (const caught of [1, 2, 3]) {
+    await page.getByRole("button", { name: "Dot" }).click();
+    await page.getByText(`${caught} of 3 caught`).waitFor();
+  }
+  await back.waitFor();
+  expect(await leave(page).isVisible()).toBe(true);
+  await back.click();
+  await enter(page).waitFor();
+  expect(await page.getByRole("button", { name: "¤Show me why" }).isEnabled()).toBe(true);
+});
+
+test("shows no task and no way back to it where there is none (B78)", async ({ show, expect }) => {
+  const page = await show("sandbox", "screen");
+  await page.getByRole("button", { name: "¤Too easy, skip" }).click();
+  await enter(page).click();
+  await leave(page).waitFor();
+  expect(await part(page, "Free play").innerText()).toMatch(/^Leave full screen\s+Play with it$/);
+});

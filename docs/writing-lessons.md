@@ -127,6 +127,7 @@ Each has a short example in `examples/libraries/`, named in the last column. The
 | Table to sort                                | `DataTable` from `@/blocks/data-table.tsx`                                                      | `table`                         |
 | Three dimensions                             | `Scene` from `@/blocks/scene.tsx` with React Three Fiber and drei                               | `three-d`                       |
 | Something that happens over time             | `Player` from `@/blocks/player.tsx`                                                             | `physics`                       |
+| A video, a game or slides in full screen     | `FullScreen` from `@/blocks/full-screen.tsx`                                                    | `full-screen`                   |
 | Physics in two dimensions                    | `record` from `@/blocks/physics.ts` with `planck`                                               | `physics`                       |
 | Geometry and graphs of functions             | `Geometry` from `@/blocks/geometry.tsx`                                                         | `geometry`                      |
 | Check a typed formula                        | `equals` from `@/blocks/equals.ts`                                                              | `formula`                       |
@@ -141,6 +142,24 @@ Keep Chinese quotation marks outside the tag `kai`, because its font has none.
 
 `examples/database-index/` is a whole lesson.
 
+## Full screen
+
+Put a video, a game or slides into `FullScreen`, and nothing else. Charts, maps and 3D scenes get no button for full screen, so that a lesson does not fill up with buttons.
+
+```tsx
+<FullScreen label="Catch the dot">
+  <div className="h-80 full-screen:h-full">...</div>
+</FullScreen>
+```
+
+- `label` names the part for a screen reader.
+- In a try, the part shows `todo` at the top in full screen, and a button back to the lesson after `finish()`. Pass nothing for this.
+- The content goes on as it was when the size changes. It only gets another size. Classes that start with `full-screen:` apply in full screen. Something drawn by pixels, such as a canvas, measures itself with a `ResizeObserver`.
+- The browser handles Escape. Use any other key.
+- Outside a try, the button to leave lies over the top right corner of the content. Put nothing there that the person needs.
+- A `Dialog` does not show in full screen, because it is not inside the part.
+- Do not put one `FullScreen` into another.
+
 ## Try a lesson
 
-`test/pages.ts` opens built pages in offline Chromium, and `test/lesson.test.ts` shows how each step is operated. The lesson keeps its progress in the browser. Add `#again` to the address to start from the beginning. Hide the bar at the bottom before you take a picture of the whole page, because it covers a strip.
+`test/pages.ts` opens built pages in offline Chromium, and `test/lesson.test.ts` shows how each step is operated. Chromium without a window does not leave full screen on Escape, so leave it there with the button. The lesson keeps its progress in the browser. Add `#again` to the address to start from the beginning. Hide the bar at the bottom before you take a picture of the whole page, because it covers a strip.

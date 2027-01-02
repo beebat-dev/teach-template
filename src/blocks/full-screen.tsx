@@ -1,7 +1,8 @@
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { IconArrowsMaximize, IconArrowsMinimize } from "@tabler/icons-react";
 import { cn } from "cn";
-import { useLabel } from "@/lesson/context.tsx";
+import { TaskContext, useLabel } from "@/lesson/context.tsx";
+import { useAttempt } from "@/lesson/guess.tsx";
 import { Button } from "@/ui/button.tsx";
 
 type FullScreenProps = {
@@ -11,9 +12,14 @@ type FullScreenProps = {
   children: ReactNode;
 };
 
-/** A video, a game or slides, with a button that shows them in full screen. */
+/**
+ * A video, a game or slides, with a button that shows them in full screen. In a try, the task and
+ * then the way back to the lesson are at the top.
+ */
 export function FullScreen({ label, children }: FullScreenProps) {
   const text = useLabel();
+  const task = useContext(TaskContext);
+  const { finished } = useAttempt();
   const dialog = useRef<HTMLDialogElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -67,7 +73,23 @@ export function FullScreen({ label, children }: FullScreenProps) {
         data-full-screen={full || undefined}
         className={cn(full && "relative flex h-full flex-col bg-background")}
       >
-        <div className={full ? "absolute top-2 right-2 z-10" : "flex justify-end pb-2"}>
+        <div
+          className={cn(
+            "flex items-start justify-end gap-3",
+            !full && "pb-2",
+            full && (task ? "border-b-2 px-4 py-2" : "absolute top-2 right-2 z-10"),
+          )}
+        >
+          {full && task && (
+            <div className="flex min-h-11 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+              <p className="mr-auto font-bold">{task}</p>
+              {finished && (
+                <Button size="sm" onClick={leave}>
+                  {text("backToLesson")}
+                </Button>
+              )}
+            </div>
+          )}
           <Button
             ref={button}
             variant={full ? "outline" : "ghost"}

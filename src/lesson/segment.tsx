@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from "react";
 import { IconArrowRight, IconBook2, IconZoomInFilled } from "@tabler/icons-react";
 import { Button } from "@/ui/button.tsx";
-import { SegmentContext, useLabel, useProgress, useSegment } from "./context.tsx";
+import { SegmentContext, TaskContext, useLabel, useProgress, useSegment } from "./context.tsx";
 import { answerOf, type DrawnGuess, type Guess, GuessStep, type PickedGuess } from "./guess.tsx";
 import { Panel, Step, Tag, WayOut } from "./parts.tsx";
 import { type Question, QuestionStep } from "./question.tsx";
@@ -31,7 +31,7 @@ function AttemptStep({ attempt }: { attempt: Attempt }) {
   return (
     <Panel>
       <Tag>{label("tryTag")}</Tag>
-      {attempt.do}
+      <TaskContext value={attempt.todo}>{attempt.do}</TaskContext>
       {state.attempt === "shown" && <div>{attempt.answer}</div>}
       {!state.attempt && (
         <div className="flex flex-wrap items-center gap-3">

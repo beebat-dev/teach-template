@@ -86,6 +86,7 @@ const ENGLISH = {
   sources: "Sources",
   fullScreen: "Full screen",
   leaveFullScreen: "Leave full screen",
+  backToLesson: "Back to the lesson",
 };
 
 export type Label = keyof typeof ENGLISH;
@@ -175,6 +176,7 @@ const CHINESE: Record<Label, string> = {
   sources: "来源",
   fullScreen: "全屏",
   leaveFullScreen: "退出全屏",
+  backToLesson: "回到课里",
 };
 
 /**
