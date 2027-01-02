@@ -116,7 +116,7 @@ test("keeps typed code away from the lesson", async ({ open }) => {
   ]);
 });
 
-/** One page for each row of the table in the Spec. */
+/** One page for each row of the table in the Spec, except the slides, which slides.test.ts opens. */
 const LIBRARIES = [
   "controls",
   "icons",

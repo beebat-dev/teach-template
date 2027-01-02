@@ -11,8 +11,11 @@ function Done() {
   );
 }
 
-/** A whole lesson around one part, as small as the types allow. */
-export const page = (title: string, part: ReactNode) => (
+/**
+ * A whole lesson around one part, as small as the types allow. The part is what the person tries,
+ * or the explanation when it only explains.
+ */
+export const page = (title: string, part: ReactNode, place: "try" | "explanation" = "try") => (
   <Lesson
     intro="One part that a lesson can use."
     open="Where would this part help you to explain something?"
@@ -32,15 +35,19 @@ export const page = (title: string, part: ReactNode) => (
         attempt={{
           do: (
             <>
-              <div data-testid="part" className="grid gap-4">
-                {part}
-              </div>
+              {place === "try" && (
+                <div data-testid="part" className="grid gap-4">
+                  {part}
+                </div>
+              )}
               <Done />
             </>
           ),
           todo: "Try the part first",
         }}
-        explain={<p>The page holds everything that the part needs.</p>}
+        explain={
+          place === "explanation" ? part : <p>The page holds everything that the part needs.</p>
+        }
         question={{
           ask: "What does this part load from the network?",
           options: ["Nothing", "A font", "A script", "A picture"],
