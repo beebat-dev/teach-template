@@ -7,14 +7,16 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { build } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
-import { pagePlugins } from "./build/plugins.ts";
+import { filesBeside, pagePlugins } from "./build/plugins.ts";
 import type { LessonFile } from "./src/lesson/data.ts";
 import { completeLabels } from "./src/lesson/labels.ts";
 
 const HELP = `Usage:
   node build.ts --lesson <folder> --client <file> --out <file>
 
-Builds the lesson in <folder> into one HTML file that works offline.
+Builds the lesson in <folder> into one HTML file that works offline, except for its online videos.
+With "assets": true in lesson.json, every video and sound, and each picture of more than 1 MB, is
+written to assets/<lesson>/ beside it.
 
 Options:
   --lesson  A folder inside this repository that holds lesson.tsx and lesson.json.
@@ -73,6 +75,8 @@ async function main(values: Options) {
 
   mkdirSync(join(root, ".build"), { recursive: true });
   const work = mkdtempSync(join(root, ".build", "page-"));
+  const assets = `assets/${data.lesson}`;
+  const beside = new Map<string, string>();
   try {
     writeFileSync(join(work, "lesson.json"), JSON.stringify({ ...data, labels }));
     writeFileSync(
@@ -113,6 +117,7 @@ async function main(values: Options) {
               ? `${code}\n@source ${JSON.stringify(folder)};`
               : undefined,
         },
+        ...(data.assets ? [filesBeside(assets, (name, path) => void beside.set(name, path))] : []),
         ...pagePlugins(),
         react(),
         tailwindcss(),
@@ -130,6 +135,8 @@ async function main(values: Options) {
     }).catch((error: unknown) => fail(`the page could not be built\n${messageOf(error)}`));
     const out = resolve(values.out);
     mkdirSync(dirname(out), { recursive: true });
+    if (beside.size) mkdirSync(join(dirname(out), assets), { recursive: true });
+    for (const [name, path] of beside) copyFileSync(path, join(dirname(out), assets, name));
     copyFileSync(join(work, "out", "index.html"), out);
     console.log(out);
   } finally {

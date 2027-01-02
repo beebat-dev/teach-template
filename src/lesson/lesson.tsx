@@ -4,7 +4,9 @@ import {
   type ReactElement,
   type ReactNode,
   useEffect,
+  useLayoutEffect,
   useRef,
+  useState,
 } from "react";
 import {
   IconArrowLeft,
@@ -38,10 +40,30 @@ export type LessonProps = {
 /** Holds one segment. `Lesson` reads its props and shows one segment at a time. */
 export const Segment: (props: SegmentProps) => null = () => null;
 
+/** The pictures, sounds and videos beside the page that the browser could not load. */
+function useMissingFiles() {
+  const [missing, setMissing] = useState<string[]>([]);
+  // A layout effect listens before the first file can fail.
+  useLayoutEffect(() => {
+    const note = ({ target }: Event) => {
+      if (!(target instanceof Element)) return;
+      const address = target.getAttribute("src") ?? target.getAttribute("href");
+      if (!address?.startsWith("assets/")) return;
+      const file = decodeURIComponent(address);
+      setMissing((files) => (files.includes(file) ? files : [...files, file]));
+    };
+    // This event does not bubble, so only a capturing listener gets it here.
+    document.addEventListener("error", note, true);
+    return () => document.removeEventListener("error", note, true);
+  }, []);
+  return missing;
+}
+
 /** The bar that stays at the top: how far the lesson is, and the ways back and past a segment. */
 function Bar({ segments }: { segments: SegmentProps[] }) {
   const { progress, state } = useProgress();
   const label = useLabel();
+  const missing = useMissingFiles();
   const segment = segments[state.at];
   const skipSegment = () => {
     progress.updateSegment(segment!.id, { tooEasy: true });
@@ -73,6 +95,12 @@ function Bar({ segments }: { segments: SegmentProps[] }) {
           )}
         </>
       )}
+      <p
+        role="status"
+        className="order-last max-h-24 basis-full overflow-y-auto text-sm break-words empty:hidden"
+      >
+        {missing.length > 0 && label("missingFiles", { files: missing.join(", ") })}
+      </p>
     </div>
   );
 }

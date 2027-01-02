@@ -1,5 +1,7 @@
-import { readFile } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { readFile, stat } from "node:fs/promises";
+import { basename, extname, join } from "node:path";
 import { build, type Plugin as EsbuildPlugin } from "esbuild";
 import subsetFont from "subset-font";
 import type { Plugin } from "vite";
@@ -126,5 +128,31 @@ const katexFonts: Plugin = {
       ? code.replaceAll(/,\s*url\([^)]*\.(?:woff|ttf)\)\s*format\("[^"]*"\)/g, "")
       : null,
 };
+
+const MEDIA = /\.(?:mp4|webm|mov|mp3|wav|m4a|ogg|flac|aac|opus)$/i;
+const PICTURES = /\.(?:a?png|jpe?g|jfif|pjp(?:eg)?|gif|webp|avif|svg|bmp|ico|cur|jxl)$/i;
+const LARGE_PICTURE = 1_000_000;
+
+/**
+ * Keeps videos, sounds and large pictures out of the page. The page gets their address in
+ * `folder`, and `add` gets the path of the file with the name that it has there.
+ */
+export const filesBeside = (folder: string, add: (name: string, path: string) => void): Plugin => ({
+  name: "lesson-files",
+  enforce: "pre",
+  async load(id) {
+    if (!MEDIA.test(id) && !PICTURES.test(id)) return null;
+    if (!MEDIA.test(id) && (await stat(id)).size <= LARGE_PICTURE) return null;
+    const type = extname(id);
+    // The hash keeps files of one name apart and tells teach which files are its own.
+    const hash = createHash("sha256");
+    // In parts, because Node cannot hold a file of more than 2 GiB.
+    for await (const part of createReadStream(id)) hash.update(part as Buffer);
+    const name = `${basename(id, type)}-${hash.digest("hex").slice(0, 16)}${type}`;
+    add(name, id);
+    const address = [...folder.split("/"), name].map(encodeURIComponent).join("/");
+    return `export default ${JSON.stringify(address)}`;
+  },
+});
 
 export const pagePlugins = () => [workers, ...kai(), katexFonts];
