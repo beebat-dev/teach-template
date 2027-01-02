@@ -150,7 +150,7 @@ Keep Chinese quotation marks outside the tag `kai`, because its font has none.
 
 ## Videos
 
-`Video` plays an excerpt, from `from` to `to` in seconds of the whole video. It starts there and stops once at the end.
+`Video` plays an excerpt, from `from` to `to` in seconds of the whole video. It comes from a file, YouTube or Bilibili. Put it into an explanation or a deeper step, never into a try.
 
 ```tsx
 import captions from "./pendulum.vtt";
@@ -168,9 +168,24 @@ import clip from "./pendulum.mp4";
 />;
 ```
 
+- The video starts at `from` and stops once at `to`.
 - `captions` is a WebVTT file with the times of the whole video. Leave it out when nobody speaks.
 - `url` and `license` are for a file that you downloaded.
 - Put `"assets": true` into `lesson.json`, so that the video does not go into the page.
+
+An online video needs its id. For one with several parts on Bilibili, `part` is the number of the part.
+
+```tsx
+<Video title="A pendulum in slow motion" author="Ada Example" youtube="aqz-KE-bpKQ" captions="en" from={75} to={105} />
+
+<Video title="慢动作的单摆" author="小明" bilibili="BV1gi4y1V7Xx" part={2} from={75} to={105} />
+```
+
+- Before the person plays it, the page asks nothing of the site and says that the video needs a network. Without one it offers to try again. A link to the original is always there.
+- `captions` is the language of the captions to show on YouTube, such as `en`.
+- YouTube stops once at `to`. Bilibili goes on, so the page says up to which time to watch.
+- From disk YouTube does not play. There the page shows only the link.
+- The lesson has to make sense without an online video.
 
 ## Full screen
 

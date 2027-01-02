@@ -80,8 +80,8 @@ export async function workshop() {
       return built.get(name)!;
     },
     /**
-     * Opens pages for one test. `close` fails when one of them reported an error that is not
-     * `expected`, or asked another site for something.
+     * Opens pages for one test. `close` fails when one of them reported an error or asked another
+     * site for something, unless the error or the address is `expected`.
      */
     visitor(expected?: RegExp) {
       const contexts: BrowserContext[] = [];
@@ -98,7 +98,9 @@ export async function workshop() {
               faults.push(message.text());
           });
           page.on("request", (request) => {
-            if (/^https?:\/\/(?!127\.0\.0\.1\/)/.test(request.url())) faults.push(request.url());
+            const url = request.url();
+            if (/^https?:\/\/(?!127\.0\.0\.1\/)/.test(url) && !expected?.test(url))
+              faults.push(url);
           });
           await page.goto(pathToFileURL(file).href);
           return page;
