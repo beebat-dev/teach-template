@@ -96,6 +96,15 @@ const ENGLISH = {
   fullScreen: "Full screen",
   leaveFullScreen: "Leave full screen",
   backToLesson: "Back to the lesson",
+  start: "Start",
+  goOn: "Go on",
+  startAgain: "Start again",
+  stepByStep: "Step by step",
+  gameLevel: "Level",
+  levelNumber: "Level {n}",
+  nextLevel: "Next level",
+  succeeded: "It worked",
+  failed: "It did not work",
 };
 
 export type Label = keyof typeof ENGLISH;
@@ -194,6 +203,15 @@ const CHINESE: Record<Label, string> = {
   fullScreen: "全屏",
   leaveFullScreen: "退出全屏",
   backToLesson: "回到课里",
+  start: "开始",
+  goOn: "继续",
+  startAgain: "重新开始",
+  stepByStep: "一步一步",
+  gameLevel: "关卡",
+  levelNumber: "第 {n} 关",
+  nextLevel: "下一关",
+  succeeded: "成功了",
+  failed: "没有成功",
 };
 
 /**

@@ -141,6 +141,7 @@ const LIBRARIES = [
   "python",
   "pinyin",
   "full-screen",
+  "game",
   "video",
 ] as const;
 
