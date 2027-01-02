@@ -132,6 +132,7 @@ Each has a short example in `examples/libraries/`, named in the last column. The
 | Table to sort                                | `DataTable` from `@/blocks/data-table.tsx`                                                      | `table`                         |
 | Three dimensions                             | `Scene` from `@/blocks/scene.tsx` with React Three Fiber and drei                               | `three-d`                       |
 | Something that happens over time             | `Player` from `@/blocks/player.tsx`                                                             | `physics`                       |
+| Excerpt of a video                           | `Video` from `@/blocks/video.tsx`                                                               | `video`                         |
 | A video, a game or slides in full screen     | `FullScreen` from `@/blocks/full-screen.tsx`                                                    | `full-screen`                   |
 | Physics in two dimensions                    | `record` from `@/blocks/physics.ts` with `planck`                                               | `physics`                       |
 | Geometry and graphs of functions             | `Geometry` from `@/blocks/geometry.tsx`                                                         | `geometry`                      |
@@ -147,9 +148,33 @@ Keep Chinese quotation marks outside the tag `kai`, because its font has none.
 
 `examples/database-index/` is a whole lesson.
 
+## Videos
+
+`Video` plays an excerpt, from `from` to `to` in seconds of the whole video. It starts there and stops once at the end.
+
+```tsx
+import captions from "./pendulum.vtt";
+import clip from "./pendulum.mp4";
+
+<Video
+  title="A pendulum in slow motion"
+  author="Ada Example"
+  url="https://example.com/pendulum"
+  license="CC BY 4.0"
+  from={75}
+  to={105}
+  file={clip}
+  captions={captions}
+/>;
+```
+
+- `captions` is a WebVTT file with the times of the whole video. Leave it out when nobody speaks.
+- `url` and `license` are for a file that you downloaded.
+- Put `"assets": true` into `lesson.json`, so that the video does not go into the page.
+
 ## Full screen
 
-Put a video, a game or slides into `FullScreen`, and nothing else. Charts, maps and 3D scenes get no button for full screen, so that a lesson does not fill up with buttons.
+Put a game or slides into `FullScreen`, and nothing else. `Video` brings it along. Charts, maps and 3D scenes get no button for full screen, so that a lesson does not fill up with buttons.
 
 ```tsx
 <FullScreen label="Catch the dot">

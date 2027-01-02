@@ -12,7 +12,7 @@ beforeAll(async () => {
 afterAll(() => shop?.close());
 
 const SOURCE = `import { cloneElement } from "react";
-import clip from "../../../test/fixture/clip.webm";
+import clip from "../../../examples/libraries/clip.webm";
 import tone from "./tone.wav";
 import first from "./one/photo.svg";
 import second from "./two/photo.svg";
