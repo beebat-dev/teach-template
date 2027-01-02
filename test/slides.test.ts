@@ -1,6 +1,6 @@
 import type { BrowserContextOptions, Page } from "playwright";
 import { afterAll, beforeAll, expect, test as base } from "vitest";
-import { workshop } from "./pages.ts";
+import { reach, workshop } from "./pages.ts";
 
 let shop: Awaited<ReturnType<typeof workshop>>;
 let file: string;
@@ -21,8 +21,7 @@ const test = base.extend<{ openSlides: Open }>({
     const visitor = shop.visitor();
     await provide(async (options) => {
       const page = await visitor.open(file, options);
-      await page.getByRole("radio", { name: "Yes" }).click();
-      await page.getByRole("button", { name: "¤This is my guess" }).click();
+      await reach(page);
       await page.getByRole("button", { name: "I have tried it" }).click();
       await page.getByRole("button", { name: "¤Show me why" }).click();
       await slides(page).waitFor();
@@ -152,3 +151,62 @@ test("lets the person go on from the first slide (B108)", async ({ openSlides })
   await page.getByRole("button", { name: "¤Test yourself" }).click();
   await page.getByText("What does this part load from the network?").waitFor();
 });
+
+const enter = (page: Page) =>
+  page.getByRole("button", { name: "Full screen", exact: true }).click();
+const leave = (page: Page) => page.getByRole("button", { name: "Leave full screen" }).click();
+
+test("keeps the slide in full screen and after the page was closed (B105)", async ({
+  openSlides,
+}) => {
+  const page = await openSlides();
+  await next(page).click();
+  await at(page, "2 / 5");
+  await enter(page);
+  await at(page, "2 / 5");
+  await next(page).click();
+  await leave(page);
+  await at(page, "3 / 5");
+
+  await page.reload();
+  await at(page, "3 / 5");
+});
+
+test.for([
+  ["a wide page", { width: 1280, height: 720 }],
+  ["a phone", { width: 390, height: 720 }],
+] as const)(
+  "turns and operates larger slides in full screen on %s (B106)",
+  async ([, viewport], { openSlides }) => {
+    const page = await openSlides({ viewport });
+    // The box of the picture can have empty space in it, so this takes what is drawn.
+    const drawing = () =>
+      slides(page)
+        .getByRole("img")
+        .evaluate((svg) => ({
+          boat: svg.lastElementChild!.getBoundingClientRect().width,
+          bottom: svg.querySelector("path")!.getBoundingClientRect().bottom,
+        }));
+    const small = await drawing();
+    await enter(page);
+    const out = (await page.getByRole("button", { name: "Leave full screen" }).boundingBox())!;
+    const large = await drawing();
+    expect(large.boat).toBeGreaterThan(small.boat);
+    const sentence = (await slides(page).getByText("The canal goes on").boundingBox())!;
+    expect(sentence.y - large.bottom).toBeLessThan(40);
+    const forward = (await next(page).boundingBox())!;
+    expect(forward.x + forward.width).toBeLessThan(out.x);
+
+    await page.keyboard.press("ArrowRight");
+    await at(page, "2 / 5");
+    for (const position of ["3 / 5", "4 / 5", "5 / 5"]) {
+      await next(page).click();
+      await at(page, position);
+    }
+    await slides(page).getByRole("slider", { name: "Locks" }).press("ArrowLeft");
+    await slides(page).getByRole("img", { name: "A hill, locks: 2" }).waitFor();
+    await at(page, "5 / 5");
+    const text = (await slides(page).getByText("A higher hill takes more locks").boundingBox())!;
+    expect(text.y + text.height).toBeLessThanOrEqual(viewport.height);
+  },
+);

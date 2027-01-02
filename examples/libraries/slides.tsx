@@ -61,8 +61,13 @@ function Stairs() {
   const wide = 560 / (locks + 1);
   const steps = Array.from({ length: locks + 1 }, (_, step) => step);
   return (
-    <div className="grid gap-3">
-      <svg viewBox="0 30 560 200" role="img" aria-label={`A hill, locks: ${locks}`}>
+    <div className="grid gap-3 full-screen:h-full full-screen:grid-rows-[minmax(0,1fr)_auto_auto]">
+      <svg
+        className="full-screen:size-full"
+        viewBox="0 30 560 200"
+        role="img"
+        aria-label={`A hill, locks: ${locks}`}
+      >
         {steps.map((step) => (
           <g key={step} transform={`translate(${step * wide} ${200 - step * 30})`}>
             <rect y={-16} width={wide} height={16} fill="var(--chart-1)" opacity={0.45} />

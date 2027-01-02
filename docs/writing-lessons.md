@@ -147,7 +147,8 @@ Keep Chinese quotation marks outside the tag `kai`, because its font has none.
 - Each slide has a picture and one or two short sentences. Things to compare are on the same slide.
 - When the next slide has the same component as its picture, that picture stays and gets the new props. Move what changes with `motion/react` and `initial={false}`. Change `x`, `y`, `scale` or `rotate`, because these jump to the result for a person who asks for less movement.
 - Give two pictures a different `key` when they use the same component but show different things.
-- Keep a picture with its controls within 420 pixels of height, so that the buttons above it and the sentences below it fit too.
+- Keep a picture with its controls within 380 pixels of height, so that the buttons above it and the sentences below it fit too.
+- `Slides` are in a `FullScreen` already. Do not add one. An SVG with a `viewBox` grows there by itself. A picture with controls takes `full-screen:h-full full-screen:grid-rows-[minmax(0,1fr)_auto]`, with one `auto` for each row below the picture, and its SVG `full-screen:size-full`.
 
 `examples/database-index/` is a whole lesson.
 

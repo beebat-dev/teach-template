@@ -1,6 +1,7 @@
 import type { KeyboardEvent, ReactNode } from "react";
 import { useKept, useLabel } from "@/lesson/context.tsx";
 import { Button } from "@/ui/button.tsx";
+import { FullScreen } from "./full-screen.tsx";
 
 type Slide = {
   picture: ReactNode;
@@ -48,16 +49,25 @@ export function Slides({ label, slides }: SlidesProps) {
     </Button>
   );
   return (
-    <div role="group" aria-label={label} onKeyDown={onKeyDown} className="grid gap-4">
-      <div className="flex items-center justify-between gap-3">
-        {button("previousStep", -1, 0)}
-        <span className="font-bold text-muted-foreground tabular-nums">
-          {at + 1} / {slides.length}
-        </span>
-        {button("nextStep", 1, last)}
-      </div>
-      {slide.picture}
-      <div aria-live="polite">{slide.text}</div>
+    // The button for full screen has the focus when full screen begins, so its keys count as well.
+    <div role="presentation" onKeyDown={onKeyDown}>
+      <FullScreen label={label}>
+        <div className="flex flex-col gap-4 full-screen:h-full full-screen:p-4 full-screen:pt-2">
+          <div className="flex items-center justify-between gap-3 full-screen:pr-14 sm:full-screen:justify-center sm:full-screen:gap-6 sm:full-screen:pl-14">
+            {button("previousStep", -1, 0)}
+            <span className="font-bold text-muted-foreground tabular-nums">
+              {at + 1} / {slides.length}
+            </span>
+            {button("nextStep", 1, last)}
+          </div>
+          <div className="full-screen:mt-auto full-screen:min-h-0 full-screen:overflow-auto full-screen:[&>svg]:size-full">
+            {slide.picture}
+          </div>
+          <div aria-live="polite" className="full-screen:mb-auto">
+            {slide.text}
+          </div>
+        </div>
+      </FullScreen>
     </div>
   );
 }
