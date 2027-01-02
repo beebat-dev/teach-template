@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -12,9 +12,13 @@ import {
   type Page,
 } from "playwright";
 import { expect } from "vitest";
+import type { LessonFile } from "../src/lesson/data.ts";
 
 const run = promisify(execFile);
 const root = join(import.meta.dirname, "..");
+export const FIXTURE = JSON.parse(
+  readFileSync(join(root, "test/fixture/lesson.json"), "utf8"),
+) as LessonFile;
 
 /** Keeps the pages of one test file, builds each once and removes them at the end. */
 export async function workshop() {
@@ -52,12 +56,12 @@ export async function workshop() {
         `export { default } from "../../../examples/libraries/${name}.tsx";\n`,
       );
     },
-    /** A lesson from its source, in a folder that git ignores. */
-    written(name: string, source: string) {
+    /** A lesson from its source, in a folder that git ignores. `change` replaces fields of lesson.json. */
+    written(name: string, source: string, change: Partial<LessonFile> = {}) {
       if (!built.has(name)) {
         const folder = join(sources, name);
         mkdirSync(folder);
-        cpSync(join(root, "test/fixture/lesson.json"), join(folder, "lesson.json"));
+        writeFileSync(join(folder, "lesson.json"), JSON.stringify({ ...FIXTURE, ...change }));
         writeFileSync(join(folder, "lesson.tsx"), source);
         built.set(name, build(folder, name));
       }

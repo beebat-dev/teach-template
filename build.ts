@@ -9,7 +9,7 @@ import { build } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 import { pagePlugins } from "./build/plugins.ts";
 import type { LessonFile } from "./src/lesson/data.ts";
-import { LABELS } from "./src/lesson/labels.ts";
+import { completeLabels } from "./src/lesson/labels.ts";
 
 const HELP = `Usage:
   node build.ts --lesson <folder> --client <file> --out <file>
@@ -67,14 +67,14 @@ async function main(values: Options) {
     "labels"
   > &
     Partial<LessonFile>;
-  const missing = LABELS.filter((label) => !data.labels?.[label]);
-  if (missing.length) fail(`lesson.json has no label for: ${missing.join(", ")}`);
+  const labels = completeLabels(data.language, data.labels);
   const lesson = data.map.lessons.find((entry) => entry.id === data.lesson);
   if (!lesson) fail(`the map in lesson.json has no lesson "${data.lesson}"`);
 
   mkdirSync(join(root, ".build"), { recursive: true });
   const work = mkdtempSync(join(root, ".build", "page-"));
   try {
+    writeFileSync(join(work, "lesson.json"), JSON.stringify({ ...data, labels }));
     writeFileSync(
       join(work, "tsconfig.json"),
       JSON.stringify({ extends: "../../tsconfig.json", include: ["../../src", folder] }),
@@ -122,7 +122,7 @@ async function main(values: Options) {
         alias: {
           "@": join(root, "src"),
           "lesson-source": join(folder, "lesson.tsx"),
-          "lesson-data": join(folder, "lesson.json"),
+          "lesson-data": join(work, "lesson.json"),
           "page-feedback": resolve(values.client),
         },
       },

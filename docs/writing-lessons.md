@@ -3,7 +3,7 @@
 A lesson is a folder inside this repository with two files:
 
 - `lesson.tsx` is what you write. It can import pictures and other parts from files beside it.
-- `lesson.json` holds the subject, the map of its lessons, the language and the labels of the page. `LessonFile` in `src/lesson/data.ts` describes it.
+- `lesson.json` holds the subject, the map of its lessons, the language and the labels of the page. `LessonFile` in `src/lesson/data.ts` describes it. A label that is missing gets the text of the template, in Chinese for a Chinese lesson and in English for any other.
 
 ```
 node build.ts --lesson <folder> --client <file> --out <file>
