@@ -141,6 +141,7 @@ const LIBRARIES = [
   "python",
   "pinyin",
   "full-screen",
+  "game",
 ] as const;
 
 test.for(LIBRARIES)("shows %s from disk and offline", async (name, { open }) => {

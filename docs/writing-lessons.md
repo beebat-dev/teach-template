@@ -129,6 +129,7 @@ Each has a short example in `examples/libraries/`, named in the last column. The
 | Something that happens over time             | `Player` from `@/blocks/player.tsx`                                                             | `physics`                       |
 | A video or a game in full screen             | `FullScreen` from `@/blocks/full-screen.tsx`                                                    | `full-screen`                   |
 | Physics in two dimensions                    | `record` from `@/blocks/physics.ts` with `planck`                                               | `physics`                       |
+| Small game in two dimensions                 | `Game` from `@/blocks/game.tsx` with `excalibur`                                                | `game`                          |
 | Geometry and graphs of functions             | `Geometry` from `@/blocks/geometry.tsx`                                                         | `geometry`                      |
 | Check a typed formula                        | `equals` from `@/blocks/equals.ts`                                                              | `formula`                       |
 | Formula in LaTeX                             | `Tex` from `@/blocks/tex.tsx`                                                                   | `latex`                         |
@@ -170,6 +171,52 @@ Put a video or a game into `FullScreen`, and nothing else. `Slides` bring their 
 - Outside a try, the button to leave lies over the top right corner of the content. Put nothing there that the person needs.
 - A `Dialog` does not show in full screen, because it is not inside the part.
 - Do not put one `FullScreen` into another.
+
+## Games
+
+A game lets the person work a rule in real time. Playing it has to mean using the rule that the lesson teaches: to learn how far a car needs to stop, they decide when to brake. Catching the right answers as they fall teaches nothing about them. A lesson has one game at most, as the try of a segment or as the sandbox.
+
+```tsx
+import { Actor, vec } from "excalibur";
+import { Game } from "@/blocks/game.tsx";
+
+<Game
+  label="Stop in front of the wall"
+  size={[720, 170]}
+  actions={[{ id: "brake", label: "Brake", key: "ArrowLeft" }]}
+  levels={[{ speed: 10 }, { speed: 20 }]}
+  begin={(round, level) => {
+    const car = new Actor({
+      pos: vec(40, 120),
+      width: 50,
+      height: 20,
+      color: round.color("--chart-1"),
+    });
+    round.scene.add(car);
+    let { speed } = level;
+    const show = () => round.show({ Speed: `${Math.round(speed * 3.6)} km/h` });
+    show();
+    return (seconds) => {
+      if (round.held("brake")) speed = Math.max(0, speed - 6 * seconds);
+      car.pos.x += speed * 10 * seconds;
+      show();
+      if (car.pos.x > 660) round.end(false, "The car hit the wall.");
+      else if (speed === 0) round.end(true, "The car stopped in front of the wall.");
+    };
+  }}
+/>;
+```
+
+`Game` brings the full screen, Start, the pause, the levels, the buttons of the actions and the end of the try. Do not put it into `FullScreen`, and do not call `finish()` yourself.
+
+- `begin` fills the scene and returns what happens in one update, which is always 1/60 of a second. Lengths and places are in the units of `size`. Choose a wide and flat `size`, because the picture, the buttons and the text below it have to fit on a page 720 pixels high.
+- `round.held` is the only way to read what the person does. Each action gets a button for the mouse and a finger, and `key` for the keyboard. Take a letter or an arrow. Space and Enter also press the button that has the focus.
+- `round.show` puts quantities beside the picture. Call it in `begin` as well, so that they are there before Start. Show what the rule is about, such as a speed, and no points, lives or records.
+- `round.end` ends the round. Its text says what happened and not why, because the explanation follows.
+- Two or more `levels`, from easy to hard. Each one can be reached without success in the one before. Each can succeed and each can fail.
+- `slow` adds a switch to play step by step. Add it when a single moment shows the rule, such as the one in which the car begins to slow down. With reduced motion, every game is played step by step. `step` is the length of one step, 500 milliseconds unless you change it.
+- The same actions have to lead to the same round each time, because the page plays a round again when the colors change. So use no `Math.random`, no time of day and no timer: count the updates. Move things in the update, and not with `actions` or `clock.schedule` of Excalibur.
+- Draw with the shapes of Excalibur and `round.color`, which takes a color of `src/theme.css`. Load no pictures. Let something be recognized by its shape, such as a car by its wheels. For a word in the picture, use `new Text({ text, color, font: new Font({ family: "Nunito Variable", size: 16 }) })`.
 
 ## Try a lesson
 
