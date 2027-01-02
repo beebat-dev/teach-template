@@ -1,4 +1,4 @@
-/** Every word the page itself says. lesson.json gives each in the language of the lesson. */
+/** Every word the page itself says, for the labels that lesson.json lacks. */
 const ENGLISH = {
   progress: "Progress",
   position: "Part {n} of {total}",

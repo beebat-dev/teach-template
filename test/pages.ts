@@ -100,6 +100,13 @@ export async function workshop() {
   };
 }
 
+/** Passes the guess, so that the part of examples/libraries/page.tsx appears. */
+export async function reach(page: Page) {
+  await page.getByRole("radio", { name: "Yes" }).click();
+  await page.getByRole("button", { name: "¤This is my guess" }).click();
+  await page.getByRole("button", { name: "I have tried it" }).waitFor();
+}
+
 /** Gives the page over HTTP, as the helper of the skill does, and hands over what it submits. */
 export async function serve(
   page: Page,

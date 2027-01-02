@@ -43,6 +43,7 @@ export function FullScreen({ label, children }: FullScreenProps) {
     const restore = () => scrollTo({ top: scrolled.current, behavior: "instant" });
     restore();
     addEventListener("resize", restore, { signal: AbortSignal.timeout(1000) });
+    return () => removeEventListener("resize", restore);
   }, [full]);
 
   const enter = async () => {
