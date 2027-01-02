@@ -1,15 +1,12 @@
 import {
   Color,
-  DisplayMode,
   Engine,
   Flags,
   type Graphic,
   GraphicsComponent,
   GraphicsGroup,
-  PointerScope,
   Raster,
   Scene,
-  ScrollPreventionMode,
   Text,
 } from "excalibur";
 // The build drops the comments of scripts, and the license has to be in every page with the engine.
@@ -65,9 +62,8 @@ export class GameEngine {
   /** What was held in each update of the round so far, which is enough to play it again. */
   #played: ReadonlySet<string>[] = [];
   #pixels = 1;
+  #room: Size = [0, 0];
   #request = 0;
-  #closed = false;
-  #built: Promise<void> = Promise.resolve();
 
   constructor(place: HTMLElement, canvas: HTMLCanvasElement, size: Size) {
     this.#place = place;
@@ -76,15 +72,13 @@ export class GameEngine {
       canvasElement: canvas,
       width: size[0],
       height: size[1],
-      displayMode: DisplayMode.Fixed,
-      pointerScope: PointerScope.Canvas,
-      scrollPreventionMode: ScrollPreventionMode.None,
       grabWindowFocus: false,
-      suppressPlayButton: true,
       suppressConsoleBootMessage: true,
       suppressMinimumBrowserFeatureDetection: true,
     });
     this.#clock = this.#engine.debug.useTestClock();
+    // A zoom makes the engine give the canvas the size of the scene again.
+    this.#engine.screen.events.on("pixelratio", () => this.fit(...this.#room));
   }
 
   get = () => this.#state;
@@ -98,23 +92,17 @@ export class GameEngine {
 
   close() {
     this.pause();
-    this.#closed = true;
     this.#engine.dispose();
   }
 
-  /** Builds a round that waits for Start, after any round that is still being built. */
+  /** Builds a round that waits for Start. */
   build(setup: Setup) {
-    this.#built = this.#built.then(() => this.#build(setup));
-    return this.#built;
+    this.releaseAll();
+    return this.#build(setup);
   }
 
   /** Draws the round in the colors that the page has by now. It plays the round again to get there. */
-  repaint() {
-    this.#built = this.#built.then(() => this.#playAgain());
-    return this.#built;
-  }
-
-  async #playAgain() {
+  async repaint() {
     const played = this.#played;
     const { phase, ending } = this.#state;
     const listeners = this.#listeners;
@@ -127,7 +115,6 @@ export class GameEngine {
   }
 
   async #build(setup: Setup) {
-    if (this.#closed) return;
     cancelAnimationFrame(this.#request);
     const scene = new Scene();
     const before = `round ${this.#rounds}`;
@@ -139,8 +126,7 @@ export class GameEngine {
     await Promise.resolve();
     this.#draw();
     await gone;
-    if (this.#rounds > 1) this.#engine.removeScene(before);
-    this.releaseAll();
+    this.#engine.removeScene(before);
     this.#setup = setup;
     this.#played = [];
     this.#set({ phase: "ready", values: {}, ending: undefined });
@@ -159,11 +145,11 @@ export class GameEngine {
   start() {
     this.#tapped.clear();
     this.#set({ phase: "moving" });
-    let last = performance.now();
+    let last: number | undefined;
     let due = 0;
     const frame = (now: number) => {
       // After a long break the round goes on where it was instead of catching up.
-      due += Math.min((now - last) / 1000, 0.25);
+      due += Math.min((now - (last ?? now)) / 1000, 0.25);
       last = now;
       for (; due >= UPDATE && this.#state.phase === "moving"; due -= UPDATE) this.#step();
       if (this.#state.phase === "moving") this.#request = requestAnimationFrame(frame);
@@ -182,10 +168,10 @@ export class GameEngine {
 
   /** Moves the round on by this many seconds at once, with these actions held. */
   next(seconds: number, actions: readonly string[]) {
-    for (const action of actions) this.press(action);
+    const held = new Set(actions);
     const updates = Math.round(seconds / UPDATE);
-    for (let done = 0; done < updates && this.#state.phase === "paused"; done += 1) this.#step();
-    this.releaseAll();
+    for (let done = 0; done < updates && this.#state.phase === "paused"; done += 1)
+      this.#step(held);
   }
 
   press(action: string) {
@@ -246,6 +232,7 @@ export class GameEngine {
 
   /** Fits the picture into a place of this size, in pixels of the page. */
   fit(width: number, height: number) {
+    this.#room = [width, height];
     const scale = Math.min(width / this.#size[0], height / this.#size[1]);
     if (scale <= 0) return;
     const { screen, canvas } = this.#engine;

@@ -127,7 +127,7 @@ Each has a short example in `examples/libraries/`, named in the last column. The
 | Table to sort                                | `DataTable` from `@/blocks/data-table.tsx`                                                      | `table`                         |
 | Three dimensions                             | `Scene` from `@/blocks/scene.tsx` with React Three Fiber and drei                               | `three-d`                       |
 | Something that happens over time             | `Player` from `@/blocks/player.tsx`                                                             | `physics`                       |
-| A video or a game in full screen             | `FullScreen` from `@/blocks/full-screen.tsx`                                                    | `full-screen`                   |
+| A video in full screen                       | `FullScreen` from `@/blocks/full-screen.tsx`                                                    | `full-screen`                   |
 | Physics in two dimensions                    | `record` from `@/blocks/physics.ts` with `planck`                                               | `physics`                       |
 | Small game in two dimensions                 | `Game` from `@/blocks/game.tsx` with `excalibur`                                                | `game`                          |
 | Geometry and graphs of functions             | `Geometry` from `@/blocks/geometry.tsx`                                                         | `geometry`                      |
@@ -156,7 +156,7 @@ Keep Chinese quotation marks outside the tag `kai`, because its font has none.
 
 ## Full screen
 
-Put a video or a game into `FullScreen`, and nothing else. `Slides` bring their own. Charts, maps and 3D scenes get no button for full screen, so that a lesson does not fill up with buttons.
+Put a video into `FullScreen`, and nothing else. `Slides` and `Game` bring their own. Charts, maps and 3D scenes get no button for full screen, so that a lesson does not fill up with buttons.
 
 ```tsx
 <FullScreen label="Catch the dot">
@@ -176,12 +176,14 @@ Put a video or a game into `FullScreen`, and nothing else. `Slides` bring their 
 
 A game lets the person work a rule in real time. Playing it has to mean using the rule that the lesson teaches: to learn how far a car needs to stop, they decide when to brake. Catching the right answers as they fall teaches nothing about them. A lesson has one game at most, as the try of a segment or as the sandbox.
 
+A game takes longer to make than an ordinary try. Use one only when the person asked for it or agreed to it before you began to write the lesson. Without that, use an ordinary try.
+
 ```tsx
 import { Actor, vec } from "excalibur";
 import { Game } from "@/blocks/game.tsx";
 
 <Game
-  label="Stop in front of the wall"
+  label="Stop in the green place"
   size={[720, 170]}
   actions={[{ id: "brake", label: "Brake", key: "ArrowLeft" }]}
   levels={[{ speed: 10 }, { speed: 20 }]}
@@ -192,6 +194,13 @@ import { Game } from "@/blocks/game.tsx";
       height: 20,
       color: round.color("--chart-1"),
     });
+    const place = new Actor({
+      pos: vec(610, 132),
+      width: 100,
+      height: 4,
+      color: round.color("--chart-4"),
+    });
+    round.scene.add(place);
     round.scene.add(car);
     let { speed } = level;
     const show = () => round.show({ Speed: `${Math.round(speed * 3.6)} km/h` });
@@ -200,8 +209,9 @@ import { Game } from "@/blocks/game.tsx";
       if (round.held("brake")) speed = Math.max(0, speed - 6 * seconds);
       car.pos.x += speed * 10 * seconds;
       show();
-      if (car.pos.x > 660) round.end(false, "The car hit the wall.");
-      else if (speed === 0) round.end(true, "The car stopped in front of the wall.");
+      if (car.pos.x > 660) round.end(false, "The car drove past the green place.");
+      else if (speed === 0 && car.pos.x < 560) round.end(false, "The car stopped too early.");
+      else if (speed === 0) round.end(true, "The car stopped in the green place.");
     };
   }}
 />;

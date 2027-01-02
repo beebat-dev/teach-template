@@ -1,4 +1,3 @@
-import { useReducedMotion } from "motion/react";
 import {
   type MouseEvent,
   type PointerEvent,
@@ -44,6 +43,8 @@ type GameProps<Level> = {
   slow?: boolean;
 };
 
+const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
 const CHOSEN = "border-info bg-info-soft text-info-ink";
 
 const NOTHING: ReturnType<GameEngine["get"]> = { phase: "ready", values: {} };
@@ -63,7 +64,7 @@ export function Game<Level>({
   const canvas = useRef<HTMLCanvasElement>(null);
   const next = useRef<HTMLButtonElement>(null);
   const [engine, setEngine] = useState<GameEngine>();
-  const [inSteps, setInSteps] = useState(useReducedMotion() === true);
+  const [inSteps, setInSteps] = useState(lessMotion.matches);
   /** The actions that the next step holds. */
   const [chosen, setChosen] = useState<readonly string[]>([]);
   const { phase, values, ending } = useSyncExternalStore(
@@ -94,14 +95,12 @@ export function Game<Level>({
     );
   useEffect(() => {
     const game = new GameEngine(place.current!, canvas.current!, size);
-    let closed = false;
     const sizes = new ResizeObserver(([entry]) =>
       game.fit(entry!.contentRect.width, entry!.contentRect.height),
     );
     const load = async () => {
       await game.open();
       await build(game);
-      if (closed) return;
       sizes.observe(place.current!);
       setEngine(game);
     };
@@ -110,7 +109,6 @@ export function Game<Level>({
     document.addEventListener("visibilitychange", onHide);
     window.addEventListener("blur", game.releaseAll);
     return () => {
-      closed = true;
       document.removeEventListener("visibilitychange", onHide);
       window.removeEventListener("blur", game.releaseAll);
       sizes.disconnect();
@@ -150,26 +148,31 @@ export function Game<Level>({
     keep({ level: at, open });
     await build(engine!, at);
   };
-  const change = () => {
-    engine!.pause();
+  const playInSteps = (on: boolean) => {
+    engine?.pause();
     setChosen([]);
-    setInSteps(!inSteps);
+    setInSteps(on);
   };
+  const followSystem = useEffectEvent(() => playInSteps(lessMotion.matches));
+  useEffect(() => {
+    lessMotion.addEventListener("change", followSystem);
+    return () => lessMotion.removeEventListener("change", followSystem);
+  }, []);
   const choose = (id: string) =>
     setChosen(chosen.includes(id) ? chosen.filter((one) => one !== id) : [...chosen, id]);
   const onKey = useEffectEvent((event: KeyboardEvent) => {
-    const action = actions.find(({ key }) => key === event.key);
+    // A letter is another key with Shift, and Shift can change while the letter is down.
+    const action = actions.find(({ key }) => key.toLowerCase() === event.key.toLowerCase());
     if (!action || event.defaultPrevented) return;
+    if (event.type === "keyup") return engine!.release(action.id);
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (phase === "paused" && !inSteps) return;
     const target = event.target as Element;
-    if (target.matches("input, textarea, [contenteditable=true]")) return;
+    if (target.matches("input, textarea, select, [contenteditable=true]")) return;
     if (target.matches("button") && (event.key === " " || event.key === "Enter")) return;
     event.preventDefault();
-    if (event.repeat) return;
-    const down = event.type === "keydown";
-    if (inSteps) {
-      if (down) choose(action.id);
-    } else if (down) engine!.press(action.id);
-    else engine!.release(action.id);
+    if (!inSteps) engine!.press(action.id);
+    else if (!event.repeat) choose(action.id);
   });
   // The whole page hears the keys, because in full screen the focus is on the button that leaves it.
   useEffect(() => {
@@ -195,14 +198,18 @@ export function Game<Level>({
     <FullScreen label={label}>
       <div className="grid gap-3 full-screen:h-full full-screen:grid-rows-[auto_auto_1fr_auto] full-screen:p-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3 full-screen:pr-14">
-          <div role="group" className="flex flex-wrap items-center gap-2">
+          <div
+            role="group"
+            aria-label={text("gameLevel")}
+            className="flex flex-wrap items-center gap-2"
+          >
             <span className="font-bold">{text("gameLevel")}</span>
             {levels.map((_, at) => (
               <Button
                 key={at}
                 variant="outline"
                 size="sm"
-                aria-label={`${text("gameLevel")} ${at + 1}`}
+                aria-label={text("levelNumber", { n: at + 1 })}
                 aria-pressed={at === level}
                 className={cn(at === level && CHOSEN)}
                 disabled={!engine || at > open}
@@ -219,7 +226,7 @@ export function Game<Level>({
               aria-pressed={inSteps}
               className={cn(inSteps && CHOSEN)}
               disabled={!engine}
-              onClick={change}
+              onClick={() => playInSteps(!inSteps)}
             >
               {text("stepByStep")}
             </Button>
