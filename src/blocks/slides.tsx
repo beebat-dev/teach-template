@@ -1,0 +1,63 @@
+import type { KeyboardEvent, ReactNode } from "react";
+import { useKept, useLabel } from "@/lesson/context.tsx";
+import { Button } from "@/ui/button.tsx";
+
+type Slide = {
+  picture: ReactNode;
+  /** One or two short sentences. */
+  text: ReactNode;
+};
+
+type SlidesProps = {
+  /** Names the slides. Two sets in one segment need different labels. */
+  label: string;
+  /** Three to six. */
+  slides: [Slide, Slide, Slide, Slide?, Slide?, Slide?];
+};
+
+const TAKES_ARROWS = "input, textarea, select, [contenteditable], [role=slider]";
+
+/**
+ * The stages of an explanation, one at a time. A picture that is the same component on the next
+ * slide stays and gets its new props, so it can move to them.
+ */
+export function Slides({ label, slides }: SlidesProps) {
+  const text = useLabel();
+  const [at, setAt] = useKept(label, 0);
+  const slide = slides[at]!;
+  const last = slides.length - 1;
+  const turn = (step: number) => setAt(Math.min(last, Math.max(0, at + step)));
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    const taken = event.defaultPrevented || (event.target as Element).closest(TAKES_ARROWS);
+    if (!step || taken || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    turn(step);
+  };
+  // A button with `disabled` loses the focus, and the arrow keys would stop on the last slide.
+  const button = (name: "previousStep" | "nextStep", step: number, end: number) => (
+    <Button
+      variant="outline"
+      size="sm"
+      aria-disabled={at === end}
+      className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
+      onClick={() => turn(step)}
+    >
+      {text(name)}
+    </Button>
+  );
+  return (
+    <div role="group" aria-label={label} onKeyDown={onKeyDown} className="grid gap-4">
+      <div className="flex items-center justify-between gap-3">
+        {button("previousStep", -1, 0)}
+        <span className="font-bold text-muted-foreground tabular-nums">
+          {at + 1} / {slides.length}
+        </span>
+        {button("nextStep", 1, last)}
+      </div>
+      {slide.picture}
+      <div aria-live="polite">{slide.text}</div>
+    </div>
+  );
+}

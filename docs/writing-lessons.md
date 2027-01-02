@@ -137,8 +137,17 @@ Each has a short example in `examples/libraries/`, named in the last column. The
 | Chinese with pinyin                          | `Pinyin` from `@/blocks/pinyin.tsx`                                                             | `pinyin`                        |
 | Classical Chinese                            | the tag `kai` from `@/fonts/kai.ts`                                                             | `kai`                           |
 | Movement                                     | `motion/react`                                                                                  | `movement`                      |
+| Slides for an explanation in several stages  | `Slides` from `@/blocks/slides.tsx`                                                             | `slides`                        |
 
 Keep Chinese quotation marks outside the tag `kai`, because its font has none.
+
+`Slides` are for an explanation with three to six stages that each need their own picture. When one picture is enough, use none.
+
+- Put them in `explain` or in the body of `deeper`, at most one set in each. They are never a guess, a try or a question.
+- Each slide has a picture and one or two short sentences. Things to compare are on the same slide.
+- When the next slide has the same component as its picture, that picture stays and gets the new props. Move what changes with `motion/react` and `initial={false}`. Change `x`, `y`, `scale` or `rotate`, because these jump to the result for a person who asks for less movement.
+- Give two pictures a different `key` when they use the same component but show different things.
+- Keep a picture with its controls within 420 pixels of height, so that the buttons above it and the sentences below it fit too.
 
 `examples/database-index/` is a whole lesson.
 
