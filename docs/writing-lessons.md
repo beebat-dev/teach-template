@@ -127,7 +127,7 @@ Each has a short example in `examples/libraries/`, named in the last column. The
 | Table to sort                                | `DataTable` from `@/blocks/data-table.tsx`                                                      | `table`                         |
 | Three dimensions                             | `Scene` from `@/blocks/scene.tsx` with React Three Fiber and drei                               | `three-d`                       |
 | Something that happens over time             | `Player` from `@/blocks/player.tsx`                                                             | `physics`                       |
-| A video, a game or slides in full screen     | `FullScreen` from `@/blocks/full-screen.tsx`                                                    | `full-screen`                   |
+| A video or a game in full screen             | `FullScreen` from `@/blocks/full-screen.tsx`                                                    | `full-screen`                   |
 | Physics in two dimensions                    | `record` from `@/blocks/physics.ts` with `planck`                                               | `physics`                       |
 | Geometry and graphs of functions             | `Geometry` from `@/blocks/geometry.tsx`                                                         | `geometry`                      |
 | Check a typed formula                        | `equals` from `@/blocks/equals.ts`                                                              | `formula`                       |
@@ -137,14 +137,25 @@ Each has a short example in `examples/libraries/`, named in the last column. The
 | Chinese with pinyin                          | `Pinyin` from `@/blocks/pinyin.tsx`                                                             | `pinyin`                        |
 | Classical Chinese                            | the tag `kai` from `@/fonts/kai.ts`                                                             | `kai`                           |
 | Movement                                     | `motion/react`                                                                                  | `movement`                      |
+| Slides for an explanation in several stages  | `Slides` from `@/blocks/slides.tsx`                                                             | `slides`                        |
 
 Keep Chinese quotation marks outside the tag `kai`, because its font has none.
+
+`Slides` are for an explanation with three to six stages that each need their own picture. When one picture is enough, use none.
+
+- Put them in `explain` or in the body of `deeper`, at most one set in each, with different labels. They are never a guess, a try or a question.
+- Each slide has a picture and one or two short sentences. Things to compare are on the same slide.
+- When the next slide has the same component as its picture, that picture stays and gets the new props. Move what changes with `motion/react` and `initial={false}`. Change `x`, `y`, `scale` or `rotate`, because these jump to the result for a person who asks for less movement.
+- That is only for a picture that draws from its props alone. Give two neighbouring pictures a different `key` when they show different things, or when the component keeps something itself, such as `Timeline`, `Player`, `CodeSteps`, `Geometry` and any picture that the person operates. Otherwise the next slide can show the old picture or break the page.
+- A picture that handles the left and right arrow keys calls `preventDefault()` for them, so that they do not turn the slide as well.
+- Keep a picture with its controls within 380 pixels of height, so that the buttons above it and the sentences below it fit too.
+- `Slides` are in a `FullScreen` already. Do not add one. Draw the pictures of slides yourself when you can: an SVG with a `viewBox` grows there by itself, while `Scene` and `Plot` keep their height. A picture with controls takes `full-screen:h-full full-screen:grid-rows-[minmax(0,1fr)_auto]`, with one `auto` for each row below the picture, and its SVG `full-screen:size-full`.
 
 `examples/database-index/` is a whole lesson.
 
 ## Full screen
 
-Put a video, a game or slides into `FullScreen`, and nothing else. Charts, maps and 3D scenes get no button for full screen, so that a lesson does not fill up with buttons.
+Put a video or a game into `FullScreen`, and nothing else. `Slides` bring their own. Charts, maps and 3D scenes get no button for full screen, so that a lesson does not fill up with buttons.
 
 ```tsx
 <FullScreen label="Catch the dot">
